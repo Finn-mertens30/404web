@@ -10,3 +10,7 @@ desktop.ini
 
 # Preview panel artifacts
 *.miora
+
+# Not published to the site repository
+preview/
+README.md
