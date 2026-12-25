@@ -1,6 +1,6 @@
 /* ==========================================================================
    灰域档案 / GRAYZONE ARCHIVE — 原生交互脚本
-   - 首屏编排入场（可跳过，约 0.9s）
+   - 进入前的接入动画 + 首屏编排入场（可跳过；接入计时与进度反馈）
    - UTC+8 时钟 / 吸顶导航收紧 / 当前章节
    - 全屏移动菜单、项目档案弹层（焦点管理 + Esc + 滚动锁定）
    - 日志折叠、邮箱复制、12 列栅格彩蛋
@@ -23,38 +23,218 @@
   }
 
   /* ----------------------------------------------------------------------
-     1. 首屏入场：任何点击 / 按键立即跳过
+     1. 进入页面前的接入动画 → 首屏编排入场
+        - 加载画面每次正常进入显示；首屏入场同一标签页只播放一次
+        - 点击或按任意键可立即跳过；减少动态 / 深链 / 无 JS 时完全不显示加载画面
      ---------------------------------------------------------------------- */
-  var introCleanup = null;
+  var preloader = document.getElementById('preloader');
+  var preloaderCount = document.getElementById('preloader-count');
+  var preloaderBar = document.getElementById('preloader-bar');
+  var preloaderArc = document.getElementById('preloader-arc');
+  var preloaderPhase = document.getElementById('preloader-phase');
+  var preloaderPhaseEn = document.getElementById('preloader-phase-en');
+  var preloaderStep = document.getElementById('preloader-step');
+  var preloaderSteps = Array.prototype.slice.call(document.querySelectorAll('[data-loader-step]'));
+  var preloaderInertEls = Array.prototype.slice.call(document.querySelectorAll('.skip-link, .site-header, .section-rail, #main'));
+  var loaderPhases = [
+    { step: '01', cn: '测量基准', en: 'CALIBRATING DATUM' },
+    { step: '02', cn: '读取档案', en: 'READING ARCHIVE' },
+    { step: '03', cn: '校准信号', en: 'ALIGNING SIGNAL' },
+    { step: '04', cn: '链路就绪', en: 'LINK ESTABLISHED' }
+  ];
+  var loaderMinDuration = 760;
+  var loaderHoldDuration = 120;
+  var loaderExitDuration = 600;
+  var loaderSkippedExitDuration = 240;
+  var loaderProgress = 0;
+  var loaderPhaseIndex = -1;
+  var loaderStartedAt = 0;
+  var loaderTickHandle = 0;
+  var loaderHoldHandle = 0;
+  var loaderExitHandle = 0;
+  var loaderLoadReady = document.readyState === 'complete';
+  var loaderFontsReady = !(document.fonts && document.fonts.ready);
+  var preloaderActive = false;
+  var preloaderLeaving = false;
+  var skipArmed = false;
   var introTimer = 0;
 
+  function rememberEntry() {
+    try { sessionStorage.setItem('grayzone-entered', '1'); } catch (e) {}
+  }
+
+  function setPreloaderInert(on) {
+    preloaderInertEls.forEach(function (el) {
+      if (on) el.setAttribute('inert', '');
+      else el.removeAttribute('inert');
+    });
+  }
+
+  function renderPreloader(progress) {
+    var value = Math.max(0, Math.min(100, progress));
+    if (preloaderCount) preloaderCount.textContent = String(Math.round(value)).padStart(3, '0');
+    if (preloaderBar) preloaderBar.style.transform = 'scaleX(' + (value / 100).toFixed(4) + ')';
+    if (preloaderArc) preloaderArc.style.strokeDashoffset = (703.72 * (1 - value / 100)).toFixed(2);
+    var phaseIndex = value >= 99.5 ? 3 : value >= 70 ? 2 : value >= 35 ? 1 : 0;
+    if (phaseIndex === loaderPhaseIndex) return;
+    loaderPhaseIndex = phaseIndex;
+    var phase = loaderPhases[phaseIndex];
+    if (preloaderPhase) preloaderPhase.textContent = phase.cn;
+    if (preloaderPhaseEn) preloaderPhaseEn.textContent = phase.en;
+    if (preloaderStep) preloaderStep.textContent = phase.step;
+    preloaderSteps.forEach(function (item, index) {
+      item.classList.toggle('is-active', index === phaseIndex);
+      item.classList.toggle('is-done', index < phaseIndex);
+    });
+  }
+
+  function startHeroIntro() {
+    if (!root.classList.contains('intro-pending')) return;
+    root.classList.remove('intro-pending');
+    if (prefersReducedMotion() || window.location.hash || window.scrollY > 40) {
+      rememberEntry();
+      return;
+    }
+    root.classList.add('intro');
+    window.clearTimeout(introTimer);
+    introTimer = window.setTimeout(finishIntro, 940);
+  }
+
   function finishIntro() {
+    if (root.classList.contains('intro-pending')) {
+      root.classList.remove('intro-pending');
+      rememberEntry();
+    }
     if (!root.classList.contains('intro')) return;
     root.classList.remove('intro');
     root.classList.add('is-ready');
     window.clearTimeout(introTimer);
-    try { sessionStorage.setItem('grayzone-entered', '1'); } catch (e) {}
-    if (introCleanup) { introCleanup(); introCleanup = null; }
+    rememberEntry();
+    if (!preloaderActive) removeSkipListeners();
   }
 
-  if (root.classList.contains('intro')) {
-    var skipIntro = function () { finishIntro(); };
-    document.addEventListener('pointerdown', skipIntro, true);
-    document.addEventListener('keydown', skipIntro, true);
-    introCleanup = function () {
-      document.removeEventListener('pointerdown', skipIntro, true);
-      document.removeEventListener('keydown', skipIntro, true);
-    };
-    introTimer = window.setTimeout(finishIntro, 940);
-    if (motionQuery.addEventListener) {
-      motionQuery.addEventListener('change', function (event) {
-        if (event.matches) finishIntro();
-      });
+  function finalizePreloader() {
+    if (!preloaderActive) return;
+    preloaderActive = false;
+    preloaderLeaving = false;
+    window.clearTimeout(loaderExitHandle);
+    root.classList.remove('is-preloading', 'intro-pending');
+    if (preloader) preloader.classList.remove('is-leaving', 'is-skipping');
+    setPreloaderInert(false);
+    document.documentElement.style.overflow = '';
+    if (!root.classList.contains('intro')) removeSkipListeners();
+    announce('页面已载入。');
+  }
+
+  function endPreloader(skipped) {
+    if (!preloaderActive || preloaderLeaving) return;
+    preloaderLeaving = true;
+    window.cancelAnimationFrame(loaderTickHandle);
+    window.clearTimeout(loaderHoldHandle);
+    if (!skipped) renderPreloader(100);
+    if (preloader) {
+      preloader.classList.add('is-leaving');
+      if (skipped) preloader.classList.add('is-skipping');
     }
-    window.addEventListener('pageshow', function (event) {
-      if (event.persisted) finishIntro();
+    if (skipped) {
+      root.classList.remove('intro-pending');
+      finishIntro();
+      rememberEntry();
+    } else {
+      startHeroIntro();
+    }
+    window.clearTimeout(loaderExitHandle);
+    loaderExitHandle = window.setTimeout(finalizePreloader, skipped ? loaderSkippedExitDuration : loaderExitDuration);
+  }
+
+  function skipPreEntry(event) {
+    if (!preloaderActive && !root.classList.contains('intro')) return;
+    if (event && event.type === 'keydown' && event.repeat) return;
+    if (preloaderActive && !preloaderLeaving) {
+      endPreloader(true);
+    } else if (root.classList.contains('intro')) {
+      finishIntro();
+    } else {
+      root.classList.remove('intro-pending');
+      rememberEntry();
+    }
+  }
+
+  function removeSkipListeners() {
+    if (!skipArmed) return;
+    document.removeEventListener('pointerdown', skipPreEntry, true);
+    document.removeEventListener('keydown', skipPreEntry, true);
+    skipArmed = false;
+  }
+
+  function completeEntryImmediately() {
+    window.cancelAnimationFrame(loaderTickHandle);
+    window.clearTimeout(loaderHoldHandle);
+    window.clearTimeout(loaderExitHandle);
+    window.clearTimeout(introTimer);
+    preloaderActive = false;
+    preloaderLeaving = false;
+    root.classList.remove('is-preloading', 'intro', 'intro-pending');
+    if (preloader) preloader.classList.remove('is-leaving', 'is-skipping');
+    setPreloaderInert(false);
+    document.documentElement.style.overflow = '';
+    removeSkipListeners();
+    rememberEntry();
+  }
+
+  function preloaderTick(now) {
+    if (!preloaderActive || preloaderLeaving) return;
+    var elapsed = Math.max(0, now - loaderStartedAt);
+    var timed = Math.min(100, (elapsed / loaderMinDuration) * 100);
+    var assetsReady = loaderLoadReady && loaderFontsReady;
+    var target = assetsReady ? timed : Math.min(timed, 94);
+    loaderProgress += (target - loaderProgress) * 0.22;
+    if (target >= 100 && loaderProgress > 99.2) {
+      loaderProgress = 100;
+      renderPreloader(100);
+      loaderHoldHandle = window.setTimeout(function () { endPreloader(false); }, loaderHoldDuration);
+      return;
+    }
+    renderPreloader(loaderProgress);
+    loaderTickHandle = window.requestAnimationFrame(preloaderTick);
+  }
+
+  if (root.classList.contains('is-preloading') && preloader) {
+    preloaderActive = true;
+    loaderStartedAt = window.performance && window.performance.now ? window.performance.now() : Date.now();
+    document.documentElement.style.overflow = 'hidden';
+    if (!root.classList.contains('intro-pending')) preloaderSteps.forEach(function (item) { item.classList.remove('is-active'); });
+    setPreloaderInert(true);
+    document.addEventListener('pointerdown', skipPreEntry, true);
+    document.addEventListener('keydown', skipPreEntry, true);
+    skipArmed = true;
+    renderPreloader(0);
+    if (!loaderLoadReady) {
+      window.addEventListener('load', function () { loaderLoadReady = true; }, { once: true });
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { loaderFontsReady = true; }, function () { loaderFontsReady = true; });
+    }
+    loaderTickHandle = window.requestAnimationFrame(preloaderTick);
+  } else if (root.classList.contains('is-preloading')) {
+    root.classList.remove('is-preloading');
+    startHeroIntro();
+    if (root.classList.contains('intro')) {
+      document.addEventListener('pointerdown', skipPreEntry, true);
+      document.addEventListener('keydown', skipPreEntry, true);
+      skipArmed = true;
+      introTimer = window.setTimeout(finishIntro, 940);
+    }
+  }
+
+  if (motionQuery.addEventListener) {
+    motionQuery.addEventListener('change', function (event) {
+      if (event.matches) completeEntryImmediately();
     });
   }
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) completeEntryImmediately();
+  });
 
   /* ----------------------------------------------------------------------
      2. UTC+8 时钟

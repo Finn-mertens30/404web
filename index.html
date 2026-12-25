@@ -15,15 +15,87 @@
       root.classList.add('js');
       try {
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var seen = false;
-        try { seen = sessionStorage.getItem('grayzone-entered') === '1'; } catch (e) {}
-        if (!reduce && !seen && !window.location.hash) root.classList.add('intro');
+        if (!reduce && !window.location.hash) {
+          root.classList.add('is-preloading');
+          var seen = false;
+          try { seen = sessionStorage.getItem('grayzone-entered') === '1'; } catch (e) {}
+          if (!seen) root.classList.add('intro-pending');
+        }
       } catch (e) {}
     })();
   </script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
+  <!-- ============================== PRELOADER ============================== -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="页面正在载入，点击或按任意键可跳过">
+    <div class="preloader__top" aria-hidden="true">
+      <span class="preloader__brand"><i></i>GRAYZONE ARCHIVE <span>/ GATE 00</span></span>
+      <span class="preloader__link"><i></i>LINKING NODE CN-SH-07</span>
+      <span class="preloader__utc">UTC+8 / SHANGHAI</span>
+    </div>
+
+    <div class="preloader__inner" aria-hidden="true">
+      <div class="preloader__readout">
+        <p class="preloader__eyebrow">FILE 00 / PERSONAL NODE</p>
+        <div class="preloader__counter">
+          <span id="preloader-count">000</span><span class="preloader__percent">%</span>
+        </div>
+        <div class="preloader__status">
+          <span class="preloader__step" id="preloader-step">01</span>
+          <span class="preloader__phase">
+            <span class="preloader__phase-cn" id="preloader-phase">测量基准</span>
+            <span class="preloader__phase-en" id="preloader-phase-en">CALIBRATING DATUM</span>
+          </span>
+        </div>
+        <div class="preloader__bar"><i id="preloader-bar"></i></div>
+        <ol class="preloader__steps" aria-hidden="true">
+          <li data-loader-step="1" class="is-active"><span>01</span> 测量</li>
+          <li data-loader-step="2"><span>02</span> 读取</li>
+          <li data-loader-step="3"><span>03</span> 校准</li>
+          <li data-loader-step="4"><span>04</span> 就绪</li>
+        </ol>
+      </div>
+
+      <div class="preloader__gauge">
+        <svg class="preloader__glyph" viewBox="0 0 320 320" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="160" cy="160" r="153" fill="none" stroke="#445051" stroke-width="1"/>
+          <g class="preloader__orbit">
+            <circle cx="160" cy="160" r="140" fill="none" stroke="#7C8886" stroke-width="1.1" stroke-dasharray="2 11"/>
+            <path d="M160 20 A140 140 0 0 1 258 49" fill="none" stroke="#B3BCB8" stroke-width="1.3"/>
+            <path d="M62 271 A140 140 0 0 1 43 231" fill="none" stroke="#B3BCB8" stroke-width="1.3"/>
+            <path d="M160 20v-8M300 160h8M160 300v8M20 160h-8" fill="none" stroke="#B3BCB8" stroke-width="1.1"/>
+            <rect x="156" y="16" width="8" height="8" fill="#F1EFE8"/>
+            <path d="M261 256l6-6M53 70l6 6" fill="none" stroke="#E6532A" stroke-width="2"/>
+          </g>
+          <circle cx="160" cy="160" r="112" fill="none" stroke="#354042" stroke-width="2"/>
+          <circle class="preloader__arc" id="preloader-arc" cx="160" cy="160" r="112" fill="none" stroke="#E6532A" stroke-width="2.4" stroke-dasharray="703.72" stroke-dashoffset="703.72" transform="rotate(-90 160 160)"/>
+          <g class="preloader__mark">
+            <circle cx="160" cy="160" r="52" fill="none" stroke="#F1EFE8" stroke-width="22" stroke-dasharray="247 79.7" transform="rotate(38 160 160)"/>
+            <path d="M190 101 A64 64 0 0 1 215 121" fill="none" stroke="#F1EFE8" stroke-width="15"/>
+            <rect x="208" y="83" width="13" height="13" fill="#F1EFE8" transform="rotate(45 214.5 89.5)"/>
+            <rect x="225" y="67" width="7" height="7" fill="#F1EFE8" transform="rotate(45 228.5 70.5)"/>
+            <path d="M160 139v11M160 170v11M139 160h11M170 160h11" fill="none" stroke="#F1EFE8" stroke-width="2.6"/>
+            <rect x="156.3" y="156.3" width="7.4" height="7.4" fill="#F1EFE8" transform="rotate(45 160 160)"/>
+            <path d="M160 90v10M160 220v10" fill="none" stroke="#F1EFE8" stroke-width="2.4"/>
+          </g>
+          <g font-family="'IBM Plex Mono', monospace" font-size="7.5" fill="#9EA9A4" letter-spacing="1.1">
+            <text x="16" y="26">SIGNAL / ACQUIRING</text>
+            <text x="304" y="26" text-anchor="end">ERR.404 / NULL</text>
+            <text x="16" y="304">X 0310.00</text>
+            <text x="304" y="304" text-anchor="end">Y 0310.00</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="preloader__bottom" aria-hidden="true">
+      <span>SHANGHAI / 31.2304°N, 121.4737°E</span>
+      <span class="preloader__skip">点击或按任意键跳过 <kbd>ESC</kbd></span>
+      <span>ARCHIVE / REV. 2026.12</span>
+    </div>
+  </div>
+
   <a class="skip-link" href="#main">跳到主要内容</a>
 
   <!-- 背景栅格彩蛋：快捷键 G / 页脚开关 -->
@@ -128,255 +200,47 @@
           </p>
         </div>
 
-        <figure class="hero__figure" aria-labelledby="arca-caption">
-          <svg class="arca" viewBox="0 0 620 720" role="img" aria-labelledby="arca-title arca-desc" xmlns="http://www.w3.org/2000/svg">
-            <title id="arca-title">原创机械信使 ARCA-07</title>
-            <desc id="arca-desc">半身悬浮的原创机械信使：象牙白分片装甲、石墨灰关节与一枚琥珀色状态灯，置于带测量刻度的圆形校准环中。</desc>
-            <defs>
-              <linearGradient id="arca-ivory" x1="0.12" y1="0" x2="0.85" y2="1">
-                <stop offset="0" stop-color="#FCFAF4"/>
-                <stop offset="0.5" stop-color="#EEEAE0"/>
-                <stop offset="1" stop-color="#CEC9BD"/>
-              </linearGradient>
-              <linearGradient id="arca-ivory-side" x1="0.05" y1="0.05" x2="0.95" y2="0.95">
-                <stop offset="0" stop-color="#F2EEE5"/>
-                <stop offset="0.52" stop-color="#DED9CE"/>
-                <stop offset="1" stop-color="#BDB8AC"/>
-              </linearGradient>
-              <linearGradient id="arca-graphite" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#464D4F"/>
-                <stop offset="0.45" stop-color="#2C3133"/>
-                <stop offset="1" stop-color="#181D1E"/>
-              </linearGradient>
-              <linearGradient id="arca-amber" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#FFD181"/>
-                <stop offset="1" stop-color="#E99B36"/>
-              </linearGradient>
-              <clipPath id="arca-frame"><rect width="620" height="720"/></clipPath>
-            </defs>
-
-            <g clip-path="url(#arca-frame)">
-              <!-- 校准环与图版刻度 -->
-              <g class="arca__apparatus" aria-hidden="true">
-                <circle cx="310" cy="350" r="294" fill="none" stroke="#D2CEC3" stroke-width="1"/>
-                <circle cx="310" cy="350" r="281" fill="none" stroke="#DAD6CC" stroke-width="0.6"/>
-                <g class="arca__orbit">
-                  <circle cx="310" cy="350" r="268" fill="none" stroke="#8D9592" stroke-width="1.1" stroke-dasharray="2 12"/>
-                  <path d="M310 82 A268 268 0 0 1 502 137" fill="none" stroke="#2C3133" stroke-width="1.35"/>
-                  <path d="M118 563 A268 268 0 0 1 76 423" fill="none" stroke="#2C3133" stroke-width="1.35"/>
-                  <path d="M310 82v-9M578 350h9M310 618v9M42 350h-9" fill="none" stroke="#171A1B" stroke-width="1.2"/>
-                  <rect x="306" y="77" width="8" height="8" fill="#171A1B"/>
-                  <path d="M531 534l8-8M89 166l8 8" stroke="#E6532A" stroke-width="2"/>
+        <figure class="hero__figure signal-plate" aria-labelledby="signal-caption">
+          <div class="signal-plate__stage">
+            <svg class="signal-plate__apparatus" viewBox="0 0 620 620" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <g class="signal-plate__apparatus-seat">
+                <circle cx="310" cy="310" r="302" fill="none" stroke="#D2CEC3" stroke-width="1"/>
+                <circle cx="310" cy="310" r="291" fill="none" stroke="#DAD6CC" stroke-width="0.6"/>
+                <g class="signal-plate__orbit">
+                  <circle cx="310" cy="310" r="276" fill="none" stroke="#8D9592" stroke-width="1.1" stroke-dasharray="2 12"/>
+                  <path d="M310 34 A276 276 0 0 1 506 90" fill="none" stroke="#2C3133" stroke-width="1.35"/>
+                  <path d="M116 530 A276 276 0 0 1 66 397" fill="none" stroke="#2C3133" stroke-width="1.35"/>
+                  <path d="M310 34v-9M586 310h9M310 586v9M34 310h-9" fill="none" stroke="#171A1B" stroke-width="1.2"/>
+                  <rect x="306" y="29" width="8" height="8" fill="#171A1B"/>
+                  <path d="M518 494l8-8M102 126l8 8" fill="none" stroke="#E6532A" stroke-width="2"/>
                 </g>
-                <circle cx="310" cy="350" r="236" fill="none" stroke="#C5C1B5" stroke-width="0.8" stroke-dasharray="1 10"/>
-                <path d="M18 350h42M560 350h42M310 29v46M310 635v50" fill="none" stroke="#2C3133" stroke-width="0.9" opacity="0.55"/>
-                <path d="M112 126h16M112 126v16M508 574h-16M508 574v-16" fill="none" stroke="#7C8587" stroke-width="1"/>
-                <g font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#4F595A" letter-spacing="1">
-                  <text x="24" y="56">CA—07 / OPTICAL BENCH</text>
-                  <text x="596" y="56" text-anchor="end">REV. 04</text>
-                  <text x="24" y="696">X 0310.00 / Y 0350.00</text>
-                  <text x="596" y="696" text-anchor="end">SCALE 1:6 / UNIT mm</text>
-                </g>
-                <text class="arca__ghost" x="420" y="272" aria-hidden="true">07</text>
+                <path d="M16 310h38M566 310h38M310 16v38M310 566v38" fill="none" stroke="#2C3133" stroke-width="0.9" opacity="0.55"/>
                 <g fill="none" stroke="#7C8587" stroke-width="1">
-                  <path d="M570 112h22M582 100v24" opacity="0.65"/>
-                  <circle cx="582" cy="112" r="4" opacity="0.65"/>
+                  <path d="M42 54h16M42 54v16M578 566h-16M578 566v-16" opacity="0.9"/>
+                  <circle cx="310" cy="68" r="3.2" fill="#F1EFE8"/>
+                  <circle cx="552" cy="310" r="3.2" fill="#F1EFE8"/>
+                  <circle cx="310" cy="552" r="3.2" fill="#F1EFE8"/>
+                  <circle cx="68" cy="310" r="3.2" fill="#F1EFE8"/>
                 </g>
-              </g>
-
-              <!-- 悬浮投影与基准线 -->
-              <g aria-hidden="true">
-                <ellipse cx="310" cy="680" rx="104" ry="8.5" fill="#171A1B" opacity="0.08"/>
-                <path d="M194 683h68M358 683h68" fill="none" stroke="#7C8587" stroke-width="0.9"/>
-                <path d="M262 683h96" fill="none" stroke="#171A1B" stroke-width="0.9" stroke-dasharray="2 5"/>
-              </g>
-
-              <!-- 背部线缆与内骨骼 -->
-              <g>
-                <path d="M371 231 C425 246 420 289 381 310" fill="none" stroke="#242A2B" stroke-width="7" stroke-linecap="round"/>
-                <path d="M372 234 C417 250 413 285 381 303" fill="none" stroke="#7C8587" stroke-width="1" opacity="0.7"/>
-                <circle cx="379" cy="311" r="10" fill="#1A1F20" stroke="#7C8587" stroke-width="1.3"/>
-                <circle cx="379" cy="311" r="3.3" fill="#7C8587"/>
-                <path d="M226 197 C202 206 194 226 198 260" fill="none" stroke="#2C3133" stroke-width="5" stroke-linecap="round"/>
-                <path d="M225 199 C207 208 201 225 203 247" fill="none" stroke="#7C8587" stroke-width="0.9" opacity="0.7"/>
-              </g>
-
-              <!-- 颈柱 -->
-              <g>
-                <path d="M273 246 L267 315 C283 328 337 328 353 315 L347 246 Z" fill="url(#arca-graphite)" stroke="#171A1B" stroke-width="2.2"/>
-                <path d="M272 267 Q310 279 348 267 M271 283 Q310 295 349 283 M270 299 Q310 311 350 299" fill="none" stroke="#7A8382" stroke-width="1.5" opacity="0.8"/>
-                <path d="M285 251 L281 313" fill="none" stroke="#A5ACA9" stroke-width="1.4" opacity="0.6"/>
-                <path d="M335 251 L339 313" fill="none" stroke="#151A1B" stroke-width="2.4" opacity="0.7"/>
-              </g>
-
-              <!-- 躯干内骨骼 -->
-              <path d="M230 309 C188 310 146 324 116 351 L106 370 C111 387 124 403 142 417 L153 455 L165 493 L187 507 L200 590 L217 638 C251 650 369 650 403 638 L425 596 L448 542 L470 506 L489 447 L507 399 C511 378 496 350 474 337 L448 320 C416 310 380 306 363 306 Z" fill="url(#arca-graphite)" stroke="#171A1B" stroke-width="2.3"/>
-              <path d="M160 454 L184 492 M464 452 L446 500 M238 606 C272 620 349 620 385 605" fill="none" stroke="#697172" stroke-width="1.1" opacity="0.7"/>
-
-              <!-- 高领环 -->
-              <path d="M233 304 C259 327 361 329 388 302 L401 323 C366 353 252 351 220 324 Z" fill="url(#arca-graphite)" stroke="#171A1B" stroke-width="2.2"/>
-              <path d="M245 312 Q310 341 378 309" fill="none" stroke="#A2A9A6" stroke-width="1.2" opacity="0.65"/>
-
-              <!-- 左肩与上臂 -->
-              <g>
-                <path d="M102 350 C118 324 151 311 191 313 C212 314 228 322 238 334 L216 369 L187 392 L151 391 L127 380 C113 370 105 360 102 350 Z" fill="url(#arca-ivory-side)" stroke="#171A1B" stroke-width="2.5"/>
-                <path d="M113 344 C132 325 155 319 188 320" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.7"/>
-                <path d="M139 334 L172 334 L190 352 L167 377 L135 365 Z" fill="#E6E1D6" stroke="#96938A" stroke-width="1"/>
-                <path d="M139 334 L166 352 L135 365 M166 352 L172 334" fill="none" stroke="#B2AEA3" stroke-width="0.8"/>
-                <circle cx="151" cy="349" r="1.8" fill="#4B5354"/>
-                <circle cx="176" cy="352" r="1.6" fill="#4B5354"/>
-                <path d="M108 355 C121 371 141 384 174 389" fill="none" stroke="#171A1B" stroke-width="1.4" opacity="0.28"/>
-                <path d="M143 392 L187 398 L198 447 L187 497 L167 540 L129 524 L137 474 L130 424 Z" fill="url(#arca-ivory-side)" stroke="#171A1B" stroke-width="2.5"/>
-                <path d="M146 412 L176 417 L181 451 L166 490 L147 483 L150 447 Z" fill="#EFEBE2" stroke="#8E8C84" stroke-width="1.1"/>
-                <path d="M146 412 L162 438 L176 417 M162 438 L166 490" fill="none" stroke="#B2AEA4" stroke-width="0.8"/>
-                <circle cx="151" cy="427" r="1.8" fill="#4B5354"/>
-                <circle cx="160" cy="476" r="1.8" fill="#4B5354"/>
-                <path d="M138 504 L167 517" fill="none" stroke="#171A1B" stroke-width="1.2" opacity="0.3"/>
-                <path d="M127 523 L166 538 L170 548 L127 536 Z" fill="#2C3133" stroke="#171A1B" stroke-width="1.5"/>
-              </g>
-
-              <!-- 右肩关节与上臂 -->
-              <g>
-                <circle cx="456" cy="354" r="42" fill="url(#arca-graphite)" stroke="#171A1B" stroke-width="2.4"/>
-                <circle cx="456" cy="354" r="26" fill="#202627" stroke="#7C8587" stroke-width="1.4"/>
-                <circle cx="456" cy="354" r="9" fill="#7C8587" stroke="#171A1B" stroke-width="1.2"/>
-                <path d="M456 316v10M456 383v10M417 354h10M485 354h10M429 327l7 7M476 374l7 7M483 327l-7 7M436 374l-7 7" fill="none" stroke="#B0B5B1" stroke-width="1.1" opacity="0.65"/>
-                <path d="M416 322 C441 302 479 304 505 329 L529 367 L503 376 C483 362 455 358 427 368 L402 353 Z" fill="url(#arca-ivory)" stroke="#171A1B" stroke-width="2.5"/>
-                <path d="M425 320 C446 310 475 312 497 331" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.7"/>
-                <path d="M441 313 L472 315 L496 338 L479 358 L452 351 L428 341 Z" fill="#E7E2D8" stroke="#96938A" stroke-width="0.9"/>
-                <path d="M441 313 L458 330 L428 341 M458 330 L472 315" fill="none" stroke="#B2AEA3" stroke-width="0.8"/>
-                <circle cx="452" cy="326" r="1.7" fill="#4B5354"/>
-                <path d="M431 371 L480 378 L493 432 L480 498 L452 541 L415 526 L427 456 Z" fill="url(#arca-ivory-side)" stroke="#171A1B" stroke-width="2.5"/>
-                <path d="M445 391 L471 397 L479 436 L465 482 L440 473 L437 432 Z" fill="#EFEBE2" stroke="#8E8C84" stroke-width="1.1"/>
-                <path d="M445 391 L458 416 L471 397 M458 416 L465 482" fill="none" stroke="#B2AEA4" stroke-width="0.8"/>
-                <circle cx="446" cy="406" r="1.8" fill="#4B5354"/>
-                <circle cx="458" cy="468" r="1.8" fill="#4B5354"/>
-                <path d="M427 504 L454 517" fill="none" stroke="#171A1B" stroke-width="1.2" opacity="0.3"/>
-                <text x="447" y="457" font-family="'Barlow Condensed', 'Arial Narrow', sans-serif" font-size="10" letter-spacing="1.2" fill="#394142" transform="rotate(9 447 457)">R—07</text>
-                <path d="M414 524 L451 538 L449 549 L410 535 Z" fill="#2C3133" stroke="#171A1B" stroke-width="1.5"/>
-              </g>
-
-              <!-- 胸甲：左片 -->
-              <g>
-                <path d="M233 319 C251 330 278 337 301 335 L300 479 L278 548 L244 579 L217 562 L182 525 L161 460 L170 401 L189 355 L210 334 Z" fill="url(#arca-ivory)" stroke="#171A1B" stroke-width="2.5"/>
-                <path d="M191 359 L224 338 C249 345 275 347 290 346 L291 378 L214 394 L176 445" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.72"/>
-                <path d="M164 456 L175 491 L199 525 L226 551" fill="none" stroke="#171A1B" stroke-width="3" opacity="0.14"/>
-                <path d="M189 421 L263 401 L274 450 L247 493 L200 473 Z" fill="#E5E1D7" stroke="#928F86" stroke-width="1.15"/>
-                <path d="M189 421 L226 431 L263 401 M226 431 L200 473 M226 431 L247 493" fill="none" stroke="#B3AFA4" stroke-width="0.8"/>
-                <g fill="none" stroke="#4A5252" stroke-width="0.8" opacity="0.65">
-                  <path d="M199 440h43M203 449h38M207 458h35"/>
-                  <circle cx="217" cy="438" r="9"/>
-                  <path d="M198 438h-9M245 438h-9"/>
+                <g font-family="'IBM Plex Mono', monospace" font-size="8" fill="#4F595A" letter-spacing="0.9">
+                  <text x="32" y="27">GZ / SIGNAL PLATE 04</text>
+                  <text x="588" y="27" text-anchor="end">REV. 04</text>
+                  <text x="32" y="600">X 0310.00 / Y 0310.00</text>
+                  <text x="588" y="600" text-anchor="end">CN-SH-07 / 404</text>
                 </g>
-                <rect x="237" y="347" width="42" height="20" fill="#1C2223" stroke="#707979" stroke-width="1"/>
-                <circle cx="250" cy="357" r="5" fill="url(#arca-amber)" stroke="#171A1B" stroke-width="1"/>
-                <circle cx="248.5" cy="355.4" r="1.4" fill="#FFECC9"/>
-                <path d="M261 354h11M261 360h6" fill="none" stroke="#D7D5CC" stroke-width="1.1" opacity="0.7"/>
-                <text x="200" y="408" font-family="'IBM Plex Mono', monospace" font-size="6.8" letter-spacing="1" fill="#4A5252">UNIT / 07—A</text>
-                <circle cx="176" cy="407" r="2.2" fill="#626B6B"/>
-                <circle cx="270" cy="533" r="2.2" fill="#626B6B"/>
-                <circle cx="283" cy="364" r="2.2" fill="#626B6B"/>
+                <path d="M70 576h480" fill="none" stroke="#171A1B" stroke-width="0.8" stroke-dasharray="1 5" opacity="0.45"/>
               </g>
+            </svg>
+            <div class="signal-plate__plaque">
+              <img class="signal-plate__logo" src="assets/logo/signal404-emblem-dark.svg" width="1200" height="1200" decoding="async" alt="SIGNAL 404 徽记：断环零点、切角 404 与 SIGNAL LOST，下方标注「信号丢失 / 页面未找到」。">
+            </div>
+          </div>
 
-              <!-- 胸甲：右片 -->
-              <g>
-                <path d="M301 335 C332 335 358 326 382 316 L406 337 L429 369 L448 420 L444 472 L427 512 L394 545 L354 567 L317 520 L300 479 Z" fill="url(#arca-ivory)" stroke="#171A1B" stroke-width="2.5"/>
-                <path d="M305 337 C332 337 354 330 378 322 L398 341 L420 372 L438 421 L434 467" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.7"/>
-                <path d="M304 480 L317 518 L352 562 L389 543 L419 513" fill="none" stroke="#171A1B" stroke-width="3" opacity="0.16"/>
-                <g transform="rotate(-8 382 396)" fill="none" stroke="#2C3133" stroke-width="3.2" stroke-linecap="square">
-                  <path d="M359 377h44M355 387h44M351 397h42M347 407h36"/>
-                </g>
-                <g opacity="0.85">
-                  <circle cx="379" cy="457" r="25" fill="#262C2D" stroke="#737C7B" stroke-width="1.3"/>
-                  <circle cx="379" cy="457" r="19" fill="none" stroke="#E9E5DC" stroke-width="1.1" stroke-dasharray="4 4"/>
-                  <path d="M364 459 L379 444 L394 459 L379 472 Z M364 459 L379 463 L394 459" fill="none" stroke="#F1EDE4" stroke-width="1.5"/>
-                  <circle cx="379" cy="458.5" r="2.3" fill="#E9E5DC"/>
-                </g>
-                <text x="402" y="347" font-family="'IBM Plex Mono', monospace" font-size="6.8" letter-spacing="1" fill="#4A5252" transform="rotate(20 402 347)">FIELD / B</text>
-                <circle cx="421" cy="388" r="2.2" fill="#626B6B"/>
-                <circle cx="433" cy="459" r="2.2" fill="#626B6B"/>
-                <circle cx="396" cy="528" r="2.2" fill="#626B6B"/>
-              </g>
-
-              <!-- 腹部收束甲片 -->
-              <g>
-                <path d="M245 553 L279 543 L300 516 L320 516 L354 563 L385 590 L398 616 C371 635 255 638 222 617 L226 593 Z" fill="url(#arca-ivory-side)" stroke="#171A1B" stroke-width="2.5"/>
-                <path d="M301 533 L301 630" fill="none" stroke="#171A1B" stroke-width="1.3" opacity="0.32"/>
-                <path d="M239 568 L228 594 L225 616 M371 584 L395 616" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.45"/>
-                <path d="M254 577h30M337 584h32M250 589h34M341 597h34M247 602h22M360 610h20" fill="none" stroke="#6A6D68" stroke-width="1.3"/>
-                <circle cx="300" cy="606" r="4.2" fill="#2A3031"/>
-                <path d="M296 606h8M300 602v8" fill="none" stroke="#A4AAA6" stroke-width="0.9"/>
-                <path d="M224 617 C254 634 368 633 397 616 L404 632 L387 647 C349 659 265 659 229 647 L217 632 Z" fill="#202627" stroke="#171A1B" stroke-width="2"/>
-              </g>
-
-              <!-- 头盔 -->
-              <g>
-                <path d="M310 88 C274 88 247 105 237 135 C231 151 231 172 231 192 L232 208 C233 225 243 237 254 244 L263 252 C279 261 341 261 357 252 L366 244 C377 237 387 225 388 208 L389 192 C389 172 389 151 383 135 C373 105 346 88 310 88 Z" fill="url(#arca-ivory)" stroke="#171A1B" stroke-width="2.6"/>
-                <path d="M372 118 C382 138 385 168 385 198 C384 225 372 241 355 252 C376 233 384 208 380 185 C378 157 380 136 372 118 Z" fill="#BFBAAF" opacity="0.55"/>
-                <path d="M250 142 C259 121 277 105 299 96" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.8"/>
-                <path d="M370 139 C363 119 348 103 331 96" fill="none" stroke="#A6A298" stroke-width="1.4" opacity="0.8"/>
-                <path d="M310 89 L284 101 C278 120 275 143 276 162 C292 158 328 158 344 162 C345 143 342 120 336 101 Z" fill="#FBF9F3" stroke="#BDB8AC" stroke-width="1"/>
-                <path d="M310 91 L310 158" fill="none" stroke="#D6D1C6" stroke-width="1" opacity="0.8"/>
-                <text x="310" y="139" text-anchor="middle" font-family="'Barlow Condensed', 'Arial Narrow', sans-serif" font-size="19" font-weight="600" letter-spacing="1.4" fill="#2C3133">07</text>
-                <path d="M292 147h36" fill="none" stroke="#171A1B" stroke-width="0.8" opacity="0.35"/>
-                <circle cx="292" cy="147" r="1.7" fill="#4B5354"/>
-                <circle cx="328" cy="147" r="1.7" fill="#4B5354"/>
-
-                <!-- 耳侧模块 -->
-                <g transform="rotate(-10 231 184)">
-                  <rect x="216" y="153" width="31" height="62" rx="13" fill="url(#arca-graphite)" stroke="#171A1B" stroke-width="2.2"/>
-                  <rect x="223" y="166" width="16" height="36" rx="8" fill="#1B2021" stroke="#76807F" stroke-width="1"/>
-                  <circle cx="231" cy="184" r="5" fill="#7C8587"/>
-                  <path d="M225 176h12" fill="none" stroke="#B0B5B1" stroke-width="1" opacity="0.6"/>
-                </g>
-                <g transform="rotate(10 389 184)">
-                  <rect x="373" y="153" width="31" height="62" rx="13" fill="url(#arca-graphite)" stroke="#171A1B" stroke-width="2.2"/>
-                  <rect x="381" y="166" width="16" height="36" rx="8" fill="#1B2021" stroke="#76807F" stroke-width="1"/>
-                  <circle cx="389" cy="184" r="5" fill="#7C8587"/>
-                  <path d="M383 176h12" fill="none" stroke="#B0B5B1" stroke-width="1" opacity="0.6"/>
-                  <path d="M381 199h16" fill="none" stroke="#E6A23C" stroke-width="1.4"/>
-                </g>
-
-                <!-- 面罩 -->
-                <path d="M258 169 C280 163 340 163 362 169 L360 203 C357 224 341 246 310 256 C279 246 263 224 260 203 Z" fill="#232829" stroke="#171A1B" stroke-width="1.8"/>
-                <path d="M272 191 C287 184 333 184 348 191 L346 202 C328 197 292 197 274 202 Z" fill="#0C1011" stroke="#525C5D" stroke-width="0.9"/>
-                <rect x="280" y="189.5" width="10" height="6" rx="3" fill="url(#arca-amber)"/>
-                <circle cx="282.4" cy="191.6" r="1" fill="#FFF0D1"/>
-                <path d="M312 190 C325 190 337 192 344 195" fill="none" stroke="#8C9897" stroke-width="1" opacity="0.55"/>
-                <circle cx="329" cy="203" r="0.9" fill="#8F9998"/>
-                <circle cx="334" cy="203" r="0.9" fill="#8F9998"/>
-                <circle cx="339" cy="203" r="0.9" fill="#8F9998"/>
-                <path d="M268 211 C283 204 337 204 352 211 L344 230 C332 246 288 246 276 230 Z" fill="url(#arca-ivory)" stroke="#171A1B" stroke-width="1.7"/>
-                <path d="M310 207 L310 240" fill="none" stroke="#9C988F" stroke-width="1.1"/>
-                <path d="M284 228h10M326 228h10M286 233h8M328 233h8" fill="none" stroke="#465050" stroke-width="1.5"/>
-                <circle cx="281.5" cy="224" r="1.7" fill="#50595A"/>
-                <circle cx="338.5" cy="224" r="1.7" fill="#50595A"/>
-                <path d="M277 244 C290 254 330 254 343 244 L335 262 C322 269 298 269 285 262 Z" fill="url(#arca-graphite)" stroke="#171A1B" stroke-width="1.7"/>
-                <path d="M288 254 C299 259 321 259 332 254" fill="none" stroke="#969F9C" stroke-width="1" opacity="0.65"/>
-                <path d="M247 224 C254 235 260 240 268 245" fill="none" stroke="#171A1B" stroke-width="0.9" opacity="0.35"/>
-                <path d="M373 224 C366 235 360 240 352 245" fill="none" stroke="#171A1B" stroke-width="0.9" opacity="0.35"/>
-              </g>
-
-              <!-- 颈后线缆固定环 -->
-              <g transform="rotate(22 394 254)">
-                <rect x="385" y="242" width="18" height="24" rx="2" fill="#DAD6CC" stroke="#171A1B" stroke-width="1.3"/>
-                <path d="M390 246v16" fill="none" stroke="#8B8C84" stroke-width="1"/>
-              </g>
-
-              <!-- 图版角标 -->
-              <g font-family="'IBM Plex Mono', monospace" font-size="8" fill="#4F595A" letter-spacing="0.9">
-                <text x="172" y="661">FIG. 01 / BUST</text>
-                <text x="448" y="661" text-anchor="end">FLT +31.0</text>
-              </g>
-              <path d="M168 669h280" fill="none" stroke="#171A1B" stroke-width="0.8" stroke-dasharray="1 5" opacity="0.5"/>
-            </g>
-          </svg>
-
-          <figcaption class="courier-caption" id="arca-caption">
-            <span class="courier-caption__id">ARCA-07</span>
-            <span class="courier-caption__slash" aria-hidden="true">/</span>
-            <span class="courier-caption__desc"><strong>ARCHIVE COURIER</strong><span>原创机械信使</span></span>
-            <span class="courier-caption__state"><i aria-hidden="true"></i>STANDBY</span>
+          <figcaption class="signal-caption" id="signal-caption">
+            <span class="signal-caption__id">SIGNAL 404</span>
+            <span class="signal-caption__slash" aria-hidden="true">/</span>
+            <span class="signal-caption__desc"><strong>ERROR RESPONSE UNIT</strong><span>404 信号响应单元</span></span>
+            <span class="signal-caption__state"><i aria-hidden="true"></i>VERIFIED</span>
           </figcaption>
         </figure>
       </div>
