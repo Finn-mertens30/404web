@@ -4,6 +4,7 @@
    - UTC+8 时钟 / 吸顶导航收紧 / 当前章节
    - 全屏移动菜单、项目档案弹层（焦点管理 + Esc + 滚动锁定）
    - 日志折叠、邮箱复制、12 列栅格彩蛋
+   - 工牌翻面、技术栈书签、树根生长动画
    ========================================================================== */
 
 (function () {
@@ -394,30 +395,44 @@
   }
 
   /* ----------------------------------------------------------------------
-     5. 项目作品排版：桌面端精确错位（无 JS 时自动退回不重叠布局）
+     5. 作品树根：滚入视口后先画主干，再长出分支与项目卡
+        默认（无 JS / 减少动态）完整可见；离开视口不重置，只播放一次
      ---------------------------------------------------------------------- */
-  var worksStage = document.getElementById('works-stage');
-  var tideCard = worksStage ? worksStage.querySelector('.work--tide') : null;
+  var rootStage = document.getElementById('root-stage');
+  var rootObserver = null;
+  var rootGrowTimer = 0;
 
-  function syncWorksRows() {
-    if (!worksStage || !tideCard) return;
-    if (window.matchMedia('(min-width: 1000px)').matches) {
-      worksStage.style.setProperty('--works-row1', Math.ceil(tideCard.getBoundingClientRect().height) + 'px');
-    } else {
-      worksStage.style.removeProperty('--works-row1');
+  function resetRootSequence() {
+    window.clearTimeout(rootGrowTimer);
+    if (rootObserver) {
+      rootObserver.disconnect();
+      rootObserver = null;
     }
+    if (!rootStage) return;
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      rootStage.classList.remove('is-armed', 'is-growing', 'is-grown');
+      return;
+    }
+    rootStage.classList.remove('is-growing', 'is-grown');
+    rootStage.classList.add('is-armed');
+    rootObserver = new IntersectionObserver(function (entries, observer) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        rootObserver = null;
+        entry.target.classList.add('is-growing');
+        window.clearTimeout(rootGrowTimer);
+        rootGrowTimer = window.setTimeout(function () {
+          entry.target.classList.remove('is-armed', 'is-growing');
+          entry.target.classList.add('is-grown');
+        }, 2500);
+      });
+    }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+    rootObserver.observe(rootStage);
   }
-  if (worksStage && tideCard) {
-    syncWorksRows();
-    window.addEventListener('resize', function () {
-      window.requestAnimationFrame(syncWorksRows);
-    }, { passive: true });
-    window.addEventListener('load', syncWorksRows);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncWorksRows);
-    if ('ResizeObserver' in window) {
-      var worksResizeObserver = new ResizeObserver(function () { window.requestAnimationFrame(syncWorksRows); });
-      worksResizeObserver.observe(tideCard);
-    }
+  resetRootSequence();
+  if (motionQuery.addEventListener) {
+    motionQuery.addEventListener('change', function () { resetRootSequence(); });
   }
 
   /* ----------------------------------------------------------------------
@@ -784,9 +799,59 @@
     setGrid(!gridOn, true);
   });
 
-  /* 初始化完成后，让只读弹层的最小高度正确 */
+  /* ----------------------------------------------------------------------
+     14. 个人工牌：悬停翻面、点击固定或翻回，键盘可切换
+     ---------------------------------------------------------------------- */
+  var badgeStage = document.querySelector('.profile__badge-stage');
+  var badgeFlip = document.getElementById('badge-flip');
+
+  if (badgeStage && badgeFlip) {
+    var badgeLabels = {
+      front: '翻转工牌：查看个人简介',
+      back: '翻转工牌：回到正面身份'
+    };
+    var syncBadgeLabel = function () {
+      var flipped = badgeFlip.getAttribute('aria-pressed') === 'true';
+      badgeFlip.setAttribute('aria-label', flipped ? badgeLabels.back : badgeLabels.front);
+    };
+    badgeFlip.addEventListener('pointerenter', function (event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      badgeStage.classList.add('is-hovering');
+    });
+    badgeFlip.addEventListener('pointerleave', function (event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      badgeStage.classList.remove('is-hovering');
+    });
+    badgeFlip.addEventListener('click', function () {
+      var next = badgeFlip.getAttribute('aria-pressed') !== 'true';
+      badgeFlip.setAttribute('aria-pressed', String(next));
+      if (!next) badgeStage.classList.remove('is-hovering');
+      syncBadgeLabel();
+      announce(next ? '已翻到工牌背面：个人简介。' : '已翻回工牌正面：身份信息。');
+    });
+  }
+
+  /* ----------------------------------------------------------------------
+     15. 技术栈书签：点击展开或收起；未点击时正文保持隐藏
+     ---------------------------------------------------------------------- */
+  var bookmarkToggles = Array.prototype.slice.call(document.querySelectorAll('.bookmark__toggle'));
+  bookmarkToggles.forEach(function (button) {
+    var bookmark = button.closest('.bookmark');
+    var panel = bookmark ? bookmark.querySelector('.bookmark__panel') : null;
+    var cue = button.querySelector('.bookmark__cue-text');
+    var count = panel ? panel.querySelectorAll('li').length : 0;
+    var label = button.getAttribute('data-stack-label') || '';
+    button.addEventListener('click', function () {
+      var next = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(next));
+      if (bookmark) bookmark.classList.toggle('is-open', next);
+      if (cue) cue.textContent = next ? '收起' : '点击展开';
+      button.setAttribute('aria-label', label + '书签：' + (next ? '收起' : '展开查看 ' + count + ' 项技术栈'));
+      announce(next ? '已展开「' + label + '」书签：' + count + ' 项技术栈。' : '已收起「' + label + '」书签。');
+    });
+  });
+
   window.addEventListener('orientationchange', function () {
-    window.setTimeout(syncWorksRows, 180);
     window.setTimeout(updateScrollState, 180);
   });
 })();
