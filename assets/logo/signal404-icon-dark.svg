@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="SIGNAL 404 app icon">
+<title>SIGNAL 404 — App Icon (black)</title>
+<rect width="1024" height="1024" fill="#080808"/>
+<g transform="translate(90.39999999999998 353.6) scale(0.8)"><defs><clipPath id="sig15"><rect x="-20" y="8" width="340" height="380"/></clipPath></defs>
+    <g transform="translate(0 0)"><g clip-path="url(#sig15)">
+    <line x1="232" y1="16" x2="58" y2="250" stroke="#F2F1EB" stroke-width="88"/>
+    <path d="M 194 8 H 276 V 350 L 238 388 H 194 Z" fill="#F2F1EB"/>
+    <path d="M 44 206 H 300 V 286 H 18 V 232 Z" fill="#F2F1EB"/>
+  </g></g>
+    <g><path d="M 617.41 58.78 A 166 166 0 1 0 667.78 110.03 L 601.63 151.37 A 88 88 0 1 1 574.93 124.2 Z" fill="#F2F1EB"/><path d="M 689.22 84.59 A 166 166 0 0 0 640.41 35.78 L 597.93 101.2 A 88 88 0 0 1 623.8 127.07 Z" fill="#F2F1EB"/>
+    <rect x="680.1" y="32.9" width="12" height="12" fill="#F2F1EB" transform="rotate(45 686.1 38.9)"/>
+    <rect x="700.78" y="13.22" width="6" height="16" fill="#F2F1EB" transform="rotate(45 703.78 21.22)"/><g fill="#F2F1EB">
+    <rect x="492" y="194.5" width="23" height="7"/><rect x="539" y="194.5" width="23" height="7"/>
+    <rect x="523.5" y="163" width="7" height="23"/><rect x="523.5" y="210" width="7" height="23"/>
+    <rect x="519" y="190" width="16" height="16" transform="rotate(45 527 198)"/>
+  </g></g>
+    <g transform="translate(754 0)"><g clip-path="url(#sig15)">
+    <line x1="232" y1="16" x2="58" y2="250" stroke="#F2F1EB" stroke-width="88"/>
+    <path d="M 194 8 H 276 V 350 L 238 388 H 194 Z" fill="#F2F1EB"/>
+    <path d="M 44 206 H 300 V 286 H 18 V 232 Z" fill="#F2F1EB"/>
+  </g></g>
+    </g>
+</svg>

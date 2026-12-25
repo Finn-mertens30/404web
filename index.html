@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F1EFE8">
+  <meta name="theme-color" content="#F2F1EB">
   <meta name="description" content="灰域档案 GRAYZONE ARCHIVE — 陈序，常驻上海的独立开发者与界面设计师。把复杂，收束成秩序。">
   <meta name="author" content="陈序 CHEN XU">
   <title>灰域档案 / GRAYZONE ARCHIVE — 陈序</title>
@@ -32,74 +32,81 @@
 <body>
   <!-- ============================== PRELOADER ============================== -->
   <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="页面正在载入">
+    <div class="preloader__noise" aria-hidden="true"></div>
     <div class="preloader__top" aria-hidden="true">
-      <span class="preloader__brand"><i></i>GRAYZONE ARCHIVE <span>/ GATE 00</span></span>
+      <span class="preloader__brand"><i></i>SIGNAL 404 <span>/ GATE 00</span></span>
       <span class="preloader__link"><i></i>LINKING NODE CN-SH-07</span>
       <span class="preloader__utc">UTC+8 / SHANGHAI</span>
     </div>
 
-    <div class="preloader__inner">
+    <div class="preloader__stage" aria-hidden="true">
+      <span class="preloader__axis preloader__axis--x"></span>
+      <span class="preloader__axis preloader__axis--y"></span>
+      <div class="preloader__mark" id="preloader-mark">
+        <img class="preloader__logo preloader__logo--ghost preloader__logo--ghost-a" src="assets/logo/signal404-primary-white.svg" width="1600" height="1000" alt="" decoding="async">
+        <img class="preloader__logo preloader__logo--ghost preloader__logo--ghost-b" src="assets/logo/signal404-primary-white.svg" width="1600" height="1000" alt="" decoding="async">
+        <img class="preloader__logo preloader__logo--main" id="preloader-logo" src="assets/logo/signal404-primary-white.svg" width="1600" height="1000" alt="" decoding="async">
+        <span class="preloader__slices">
+          <span class="preloader__slice preloader__slice--1"><img class="preloader__logo" src="assets/logo/signal404-primary-white.svg" width="1600" height="1000" alt=""></span>
+          <span class="preloader__slice preloader__slice--2"><img class="preloader__logo" src="assets/logo/signal404-primary-white.svg" width="1600" height="1000" alt=""></span>
+          <span class="preloader__slice preloader__slice--3"><img class="preloader__logo" src="assets/logo/signal404-primary-white.svg" width="1600" height="1000" alt=""></span>
+        </span>
+        <span class="preloader__reticle">
+          <span class="preloader__ring preloader__ring--outer"></span>
+          <span class="preloader__ring preloader__ring--inner"></span>
+          <span class="preloader__reticle-cross"></span>
+          <span class="preloader__reticle-dot"></span>
+        </span>
+        <span class="preloader__beam"></span>
+        <span class="preloader__shade"></span>
+      </div>
+      <div class="preloader__chip">
+        <img src="assets/logo/signal404-icon-dark.svg" width="1024" height="1024" alt="">
+        <span>UNIT 404 / STANDBY</span>
+      </div>
+      <span class="preloader__tag preloader__tag--a">404 / SIGNAL LOST</span>
+      <span class="preloader__tag preloader__tag--b">TARGET: ZERO POINT</span>
+      <span class="preloader__tag preloader__tag--c">ERR_CODE 0x194</span>
+      <span class="preloader__tag preloader__tag--d">LOCK STATUS / TRACKING</span>
+    </div>
+
+    <div class="preloader__hud">
       <div class="preloader__readout">
-        <div class="preloader__readout-visual" aria-hidden="true">
-        <p class="preloader__eyebrow">FILE 00 / PERSONAL NODE</p>
+        <p class="preloader__eyebrow">ACQUIRING SIGNAL / 信号捕获</p>
         <div class="preloader__counter">
           <span id="preloader-count">000</span><span class="preloader__percent">%</span>
         </div>
         <div class="preloader__status">
           <span class="preloader__step" id="preloader-step">01</span>
           <span class="preloader__phase">
-            <span class="preloader__phase-cn" id="preloader-phase">测量基准</span>
-            <span class="preloader__phase-en" id="preloader-phase-en">CALIBRATING DATUM</span>
+            <span class="preloader__phase-cn" id="preloader-phase">捕获信号</span>
+            <span class="preloader__phase-en" id="preloader-phase-en">ACQUIRING SIGNAL</span>
           </span>
         </div>
-        <div class="preloader__bar"><i id="preloader-bar"></i></div>
-        <ol class="preloader__steps" aria-hidden="true">
-          <li data-loader-step="1" class="is-active"><span>01</span> 测量</li>
-          <li data-loader-step="2"><span>02</span> 读取</li>
-          <li data-loader-step="3"><span>03</span> 校准</li>
-          <li data-loader-step="4"><span>04</span> 就绪</li>
-        </ol>
-        </div>
-        <div class="preloader__action">
-          <button class="btn btn--primary preloader__enter" id="preloader-enter" type="button" hidden>
-            <span class="preloader__enter-cn">进入网站</span>
-            <span class="preloader__enter-en">ENTER ARCHIVE</span>
-            <svg class="btn__arrow" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-          </button>
-        </div>
       </div>
-
-      <div class="preloader__gauge" aria-hidden="true">
-        <svg class="preloader__glyph" viewBox="0 0 320 320" focusable="false" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="160" cy="160" r="153" fill="none" stroke="#445051" stroke-width="1"/>
-          <g class="preloader__orbit">
-            <circle cx="160" cy="160" r="140" fill="none" stroke="#7C8886" stroke-width="1.1" stroke-dasharray="2 11"/>
-            <path d="M160 20 A140 140 0 0 1 258 49" fill="none" stroke="#B3BCB8" stroke-width="1.3"/>
-            <path d="M62 271 A140 140 0 0 1 43 231" fill="none" stroke="#B3BCB8" stroke-width="1.3"/>
-            <path d="M160 20v-8M300 160h8M160 300v8M20 160h-8" fill="none" stroke="#B3BCB8" stroke-width="1.1"/>
-            <rect x="156" y="16" width="8" height="8" fill="#F1EFE8"/>
-            <path d="M261 256l6-6M53 70l6 6" fill="none" stroke="#E6532A" stroke-width="2"/>
-          </g>
-          <circle cx="160" cy="160" r="112" fill="none" stroke="#354042" stroke-width="2"/>
-          <circle class="preloader__arc" id="preloader-arc" cx="160" cy="160" r="112" fill="none" stroke="#E6532A" stroke-width="2.4" stroke-dasharray="703.72" stroke-dashoffset="703.72" transform="rotate(-90 160 160)"/>
-          <g class="preloader__mark">
-            <path d="M194 124 C185 110 171 102 154 103 C130 104 118 122 124 140 C131 159 167 160 189 172 C205 181 204 201 190 213 C176 225 149 223 127 207" fill="none" stroke="#F1EFE8" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round"/>
-            <rect x="208" y="83" width="13" height="13" fill="#F1EFE8" transform="rotate(45 214.5 89.5)"/>
-            <rect x="225" y="67" width="7" height="7" fill="#F1EFE8" transform="rotate(45 228.5 70.5)"/>
-          </g>
-          <g font-family="'IBM Plex Mono', monospace" font-size="7.5" fill="#9EA9A4" letter-spacing="1.1">
-            <text x="16" y="26">SIGNAL / ACQUIRING</text>
-            <text x="304" y="26" text-anchor="end">ERR.404 / NULL</text>
-            <text x="16" y="304">X 0310.00</text>
-            <text x="304" y="304" text-anchor="end">Y 0310.00</text>
-          </g>
-        </svg>
+      <div class="preloader__progress">
+        <div class="preloader__bar"><i id="preloader-bar"></i></div>
+        <div class="preloader__progress-foot">
+          <ol class="preloader__steps" aria-hidden="true">
+            <li data-loader-step="1" class="is-active"><span>01</span> 捕获</li>
+            <li data-loader-step="2"><span>02</span> 解析</li>
+            <li data-loader-step="3"><span>03</span> 锁定</li>
+            <li data-loader-step="4"><span>04</span> 就绪</li>
+          </ol>
+          <div class="preloader__action">
+            <button class="btn btn--primary preloader__enter" id="preloader-enter" type="button" hidden>
+              <span class="preloader__enter-cn">进入网站</span>
+              <span class="preloader__enter-en">ENTER ARCHIVE</span>
+              <svg class="btn__arrow" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="preloader__bottom" aria-hidden="true">
       <span>SHANGHAI / 31.2304°N, 121.4737°E</span>
-      <span class="preloader__skip" id="preloader-hint">正在校准通道 / CALIBRATING</span>
+      <span class="preloader__skip" id="preloader-hint">正在捕获信号 / ACQUIRING SIGNAL</span>
       <span>ARCHIVE / REV. 2026.12</span>
     </div>
   </div>
@@ -135,9 +142,9 @@
       <a class="brand" href="#home" aria-label="灰域档案 GRAYZONE ARCHIVE — 回到首页">
         <svg class="brand__mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false">
           <path d="M3 3h24l6 6v24H3z" fill="currentColor"/>
-          <circle cx="18" cy="18" r="10" fill="none" stroke="#F1EFE8" stroke-width="1.5" stroke-dasharray="47 16" transform="rotate(-28 18 18)"/>
-          <path d="M18 8v5M18 23v5M8 18h5M23 18h5" fill="none" stroke="#F1EFE8" stroke-width="1.3"/>
-          <rect x="20" y="20" width="5" height="5" fill="#E6532A"/>
+          <circle cx="18" cy="18" r="10" fill="none" stroke="#080808" stroke-width="1.5" stroke-dasharray="47 16" transform="rotate(-28 18 18)"/>
+          <path d="M18 8v5M18 23v5M8 18h5M23 18h5" fill="none" stroke="#080808" stroke-width="1.3"/>
+          <rect x="20" y="20" width="5" height="5" fill="#FF4A1C"/>
         </svg>
         <span class="brand__type">
           <span class="brand__cn">灰域档案</span>
@@ -175,83 +182,47 @@
   <main id="main" tabindex="-1">
     <!-- ============================== HERO ============================== -->
     <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="hero__grid container">
-        <div class="hero__copy">
-          <div class="hero__eyebrow hero__aux hero__aux--first">
-            <p class="eyebrow-label"><i aria-hidden="true"></i> FILE 00 / PERSONAL NODE</p>
-            <span class="hero__measure" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-          </div>
+      <div class="hero__backdrop" aria-hidden="true">
+        <img class="hero__backdrop-logo" id="hero-logo" src="assets/logo/signal404-primary-white.svg" width="1600" height="1000" alt="" decoding="async">
+        <span class="hero__backdrop-grid"></span>
+        <span class="hero__backdrop-beam"></span>
+        <span class="hero__backdrop-shade"></span>
+      </div>
 
-          <h1 class="hero__title" id="hero-title">
-            <span class="hero__title-line"><span>把复杂，</span></span>
-            <span class="hero__title-line"><span>收束成秩序。</span></span>
-          </h1>
+      <p class="hero__meta hero__meta--tl hero__aux hero__aux--first"><i aria-hidden="true"></i>FILE 00 / PERSONAL NODE</p>
+      <p class="hero__meta hero__meta--tr hero__aux hero__aux--first">SECTOR 404 / CN-SH-07</p>
+      <p class="hero__meta hero__meta--bl hero__aux"><span>ERR_CODE 0x194</span><i aria-hidden="true"></i><span>SIGNAL OPEN</span></p>
+      <p class="hero__meta hero__meta--br hero__aux"><span>31.2304°N / 121.4737°E</span><span>REV. 2026.12</span></p>
 
-          <p class="hero__lead hero__aux">我是陈序，一名独立开发者与界面设计师。我在代码与图形之间，制作安静、精确、经得起使用的数字工具。</p>
+      <div class="hero__center container">
+        <p class="hero__eyebrow hero__aux hero__aux--first"><i aria-hidden="true"></i>INDEPENDENT DEVELOPER <span aria-hidden="true">×</span> INTERFACE DESIGNER</p>
 
-          <div class="hero__actions hero__aux">
-            <a class="btn btn--primary" href="#works">
-              <span>查看精选项目</span>
-              <svg class="btn__arrow" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-            </a>
-            <a class="text-link" href="#profile">
-              <span>读取个人档案</span>
-              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-            </a>
-          </div>
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__title-line"><span>把复杂，</span></span>
+          <span class="hero__title-line"><span>收束成<em>秩序</em>。</span></span>
+        </h1>
 
-          <p class="hero__signal hero__aux">
-            <span class="hero__signal-open"><i aria-hidden="true"></i> SIGNAL OPEN</span>
-            <span class="hero__signal-sep" aria-hidden="true">·</span>
-            <span>可接受新合作</span>
-            <span class="hero__signal-line" aria-hidden="true"></span>
-          </p>
+        <p class="hero__lead hero__aux">我是陈序，一名独立开发者与界面设计师。我在代码与图形之间，制作安静、精确、经得起使用的数字工具。</p>
+
+        <div class="hero__actions hero__aux">
+          <a class="btn btn--primary" href="#works">
+            <span>查看精选项目</span>
+            <svg class="btn__arrow" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </a>
+          <a class="hero__text-link" href="#profile">
+            <span>读取个人档案</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </a>
         </div>
 
-        <figure class="hero__figure signal-plate" aria-labelledby="signal-caption">
-          <div class="signal-plate__stage">
-            <svg class="signal-plate__apparatus" viewBox="0 0 620 620" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-              <g class="signal-plate__apparatus-seat">
-                <circle cx="310" cy="310" r="302" fill="none" stroke="#D2CEC3" stroke-width="1"/>
-                <circle cx="310" cy="310" r="291" fill="none" stroke="#DAD6CC" stroke-width="0.6"/>
-                <g class="signal-plate__orbit">
-                  <circle cx="310" cy="310" r="276" fill="none" stroke="#8D9592" stroke-width="1.1" stroke-dasharray="2 12"/>
-                  <path d="M310 34 A276 276 0 0 1 506 90" fill="none" stroke="#2C3133" stroke-width="1.35"/>
-                  <path d="M116 530 A276 276 0 0 1 66 397" fill="none" stroke="#2C3133" stroke-width="1.35"/>
-                  <path d="M310 34v-9M586 310h9M310 586v9M34 310h-9" fill="none" stroke="#171A1B" stroke-width="1.2"/>
-                  <rect x="306" y="29" width="8" height="8" fill="#171A1B"/>
-                  <path d="M518 494l8-8M102 126l8 8" fill="none" stroke="#E6532A" stroke-width="2"/>
-                </g>
-                <path d="M16 310h38M566 310h38M310 16v38M310 566v38" fill="none" stroke="#2C3133" stroke-width="0.9" opacity="0.55"/>
-                <g fill="none" stroke="#7C8587" stroke-width="1">
-                  <path d="M42 54h16M42 54v16M578 566h-16M578 566v-16" opacity="0.9"/>
-                  <circle cx="310" cy="68" r="3.2" fill="#F1EFE8"/>
-                  <circle cx="552" cy="310" r="3.2" fill="#F1EFE8"/>
-                  <circle cx="310" cy="552" r="3.2" fill="#F1EFE8"/>
-                  <circle cx="68" cy="310" r="3.2" fill="#F1EFE8"/>
-                </g>
-                <g font-family="'IBM Plex Mono', monospace" font-size="8" fill="#4F595A" letter-spacing="0.9">
-                  <text x="32" y="27">GZ / SIGNAL PLATE 04</text>
-                  <text x="588" y="27" text-anchor="end">REV. 04</text>
-                  <text x="32" y="600">X 0310.00 / Y 0310.00</text>
-                  <text x="588" y="600" text-anchor="end">CN-SH-07 / 404</text>
-                </g>
-                <path d="M70 576h480" fill="none" stroke="#171A1B" stroke-width="0.8" stroke-dasharray="1 5" opacity="0.45"/>
-              </g>
-            </svg>
-            <div class="signal-plate__plaque">
-              <img class="signal-plate__logo" src="assets/logo/signal404-emblem-dark.svg" width="1200" height="1200" decoding="async" alt="SIGNAL 404 徽记：断环零点、切角 404 与 SIGNAL LOST，下方标注「信号丢失 / 页面未找到」。">
-            </div>
-          </div>
-
-          <figcaption class="signal-caption" id="signal-caption">
-            <span class="signal-caption__id">SIGNAL 404</span>
-            <span class="signal-caption__slash" aria-hidden="true">/</span>
-            <span class="signal-caption__desc"><strong>ERROR RESPONSE UNIT</strong><span>404 信号响应单元</span></span>
-            <span class="signal-caption__state"><i aria-hidden="true"></i>VERIFIED</span>
-          </figcaption>
-        </figure>
+        <p class="hero__signal hero__aux">
+          <span class="hero__signal-open"><i aria-hidden="true"></i> SIGNAL OPEN</span>
+          <span class="hero__signal-sep" aria-hidden="true">·</span>
+          <span>可接受新合作</span>
+          <span class="hero__signal-line" aria-hidden="true"></span>
+        </p>
       </div>
+
 
       <div class="ticker">
         <p class="sr-only">INDEPENDENT DEVELOPER × INTERFACE DESIGNER — SHANGHAI, CN — AVAILABLE FOR SELECT COLLABORATIONS — EST. 2021</p>
@@ -328,13 +299,13 @@
                     <span class="badge-photo" aria-hidden="true">
                       <svg viewBox="0 0 160 192" preserveAspectRatio="xMidYMid slice" focusable="false">
                         <rect width="160" height="192" fill="#202627"/>
-                        <g stroke="#F1EFE8" stroke-opacity=".075" stroke-width="1">
+                        <g stroke="#F2F1EB" stroke-opacity=".075" stroke-width="1">
                           <path d="M0 32h160M0 64h160M0 96h160M0 128h160M0 160h160"/>
                           <path d="M32 0v192M64 0v192M96 0v192M128 0v192"/>
                         </g>
-                        <circle cx="118" cy="40" r="50" fill="#E6532A" fill-opacity=".13"/>
-                        <circle cx="118" cy="40" r="50" fill="none" stroke="#E6532A" stroke-opacity=".58" stroke-width="1"/>
-                        <path d="M118 5v13M118 62v13M83 40h13M140 40h13" stroke="#E6532A" stroke-width="1" opacity=".8"/>
+                        <circle cx="118" cy="40" r="50" fill="#FF4A1C" fill-opacity=".13"/>
+                        <circle cx="118" cy="40" r="50" fill="none" stroke="#FF4A1C" stroke-opacity=".58" stroke-width="1"/>
+                        <path d="M118 5v13M118 62v13M83 40h13M140 40h13" stroke="#FF4A1C" stroke-width="1" opacity=".8"/>
                         <circle cx="80" cy="76" r="29" fill="#DAD6CA"/>
                         <path d="M69 100h22v23H69z" fill="#C7C2B5"/>
                         <path d="M18 192c2-42 28-66 62-66s60 24 62 66z" fill="#DAD6CA"/>
@@ -342,8 +313,8 @@
                         <g fill="#202627" opacity=".24">
                           <rect x="0" y="42" width="160" height="2"/><rect x="0" y="84" width="160" height="2"/><rect x="0" y="126" width="160" height="2"/><rect x="0" y="168" width="160" height="2"/>
                         </g>
-                        <path d="M0 120h160" stroke="#E6532A" stroke-width="1.4" opacity=".88"/>
-                        <g fill="none" stroke="#F1EFE8" stroke-opacity=".5" stroke-width="1.2">
+                        <path d="M0 120h160" stroke="#FF4A1C" stroke-width="1.4" opacity=".88"/>
+                        <g fill="none" stroke="#F2F1EB" stroke-opacity=".5" stroke-width="1.2">
                           <path d="M9 22V9h13M138 9h13v13M9 170v13h13M151 170v13h-13"/>
                         </g>
                       </svg>
@@ -362,7 +333,7 @@
                   </span>
                   <span class="badge-front__foot">
                     <svg class="barcode" viewBox="0 0 132 26" width="112" height="22" aria-hidden="true" focusable="false">
-                      <g fill="#171A1B">
+                      <g fill="#080808">
                         <rect x="0" y="0" width="2" height="26"/><rect x="4" y="0" width="1" height="26"/><rect x="7" y="0" width="3" height="26"/><rect x="12" y="0" width="1" height="26"/><rect x="15" y="0" width="2" height="26"/><rect x="20" y="0" width="4" height="26"/><rect x="26" y="0" width="1" height="26"/><rect x="29" y="0" width="2" height="26"/><rect x="34" y="0" width="1" height="26"/><rect x="37" y="0" width="3" height="26"/><rect x="42" y="0" width="2" height="26"/><rect x="46" y="0" width="1" height="26"/><rect x="49" y="0" width="4" height="26"/><rect x="55" y="0" width="1" height="26"/><rect x="58" y="0" width="2" height="26"/><rect x="63" y="0" width="3" height="26"/><rect x="68" y="0" width="1" height="26"/><rect x="71" y="0" width="2" height="26"/><rect x="76" y="0" width="4" height="26"/><rect x="82" y="0" width="1" height="26"/><rect x="85" y="3" width="2" height="23"/><rect x="90" y="0" width="3" height="26"/><rect x="95" y="0" width="1" height="26"/><rect x="98" y="0" width="2" height="26"/><rect x="102" y="0" width="4" height="26"/><rect x="108" y="0" width="1" height="26"/><rect x="111" y="0" width="3" height="26"/><rect x="116" y="0" width="2" height="26"/><rect x="120" y="0" width="1" height="26"/><rect x="123" y="0" width="4" height="26"/><rect x="129" y="0" width="2" height="26"/>
                       </g>
                     </svg>
@@ -392,6 +363,12 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ============================== STACK BAND ============================== -->
+    <section class="stack-band" id="stack-band" aria-label="在役工具清单">
+      <div class="container">
         <div class="stack-rack" data-reveal>
           <header class="stack__head">
             <h3>在役工具清单</h3>
@@ -412,14 +389,14 @@
               <article class="bookmark bookmark--eng" style="--rope-y: 68px; --tilt: -1.4deg; --pin-tilt: -5deg; --sheet-w: 202px">
                 <div class="bookmark__pin" aria-hidden="true">
                   <svg viewBox="0 0 30 60" width="30" height="60" focusable="false">
-                    <path d="M9 2h6l1.5 56h-6.5z" fill="#A97B4D"/>
-                    <path d="M15 2h6l-.5 56h-6.5z" fill="#D2A673"/>
-                    <path d="M9.5 2h5l.8 23h-6z" fill="#E3BF91" opacity=".55"/>
-                    <rect x="7.5" y="27" width="15.5" height="9" rx="2" fill="#394142"/>
-                    <rect x="11" y="25" width="9" height="13" rx="3" fill="#A7B0AD"/>
-                    <circle cx="15.5" cy="31.5" r="3.4" fill="#4C5555"/>
-                    <circle cx="15.5" cy="31.5" r="1.2" fill="#E2E5DF"/>
-                    <path d="M15 41v17" stroke="#7E5A36" stroke-width="1" opacity=".55"/>
+                    <path d="M9 2h6l1.5 56h-6.5z" fill="#080808"/>
+                    <path d="M15 2h6l-.5 56h-6.5z" fill="#2D3030"/>
+                    <path d="M9.5 2h5l.8 23h-6z" fill="#F2F1EB" opacity=".14"/>
+                    <rect x="7.5" y="27" width="15.5" height="9" rx="2" fill="#F2F1EB"/>
+                    <rect x="11" y="25" width="9" height="13" rx="3" fill="#FF4A1C"/>
+                    <circle cx="15.5" cy="31.5" r="3.4" fill="#080808"/>
+                    <circle cx="15.5" cy="31.5" r="1.2" fill="#F2F1EB"/>
+                    <path d="M15 41v17" stroke="#F2F1EB" stroke-width="1" opacity=".28"/>
                   </svg>
                 </div>
                 <div class="bookmark__sheet">
@@ -457,14 +434,14 @@
               <article class="bookmark bookmark--design" style="--rope-y: 64px; --tilt: 1.2deg; --pin-tilt: 3deg; --sheet-w: 208px">
                 <div class="bookmark__pin" aria-hidden="true">
                   <svg viewBox="0 0 30 60" width="30" height="60" focusable="false">
-                    <path d="M9 2h6l1.5 56h-6.5z" fill="#A97B4D"/>
-                    <path d="M15 2h6l-.5 56h-6.5z" fill="#D2A673"/>
-                    <path d="M9.5 2h5l.8 23h-6z" fill="#E3BF91" opacity=".55"/>
-                    <rect x="7.5" y="27" width="15.5" height="9" rx="2" fill="#394142"/>
-                    <rect x="11" y="25" width="9" height="13" rx="3" fill="#A7B0AD"/>
-                    <circle cx="15.5" cy="31.5" r="3.4" fill="#4C5555"/>
-                    <circle cx="15.5" cy="31.5" r="1.2" fill="#E2E5DF"/>
-                    <path d="M15 41v17" stroke="#7E5A36" stroke-width="1" opacity=".55"/>
+                    <path d="M9 2h6l1.5 56h-6.5z" fill="#080808"/>
+                    <path d="M15 2h6l-.5 56h-6.5z" fill="#2D3030"/>
+                    <path d="M9.5 2h5l.8 23h-6z" fill="#F2F1EB" opacity=".14"/>
+                    <rect x="7.5" y="27" width="15.5" height="9" rx="2" fill="#F2F1EB"/>
+                    <rect x="11" y="25" width="9" height="13" rx="3" fill="#FF4A1C"/>
+                    <circle cx="15.5" cy="31.5" r="3.4" fill="#080808"/>
+                    <circle cx="15.5" cy="31.5" r="1.2" fill="#F2F1EB"/>
+                    <path d="M15 41v17" stroke="#F2F1EB" stroke-width="1" opacity=".28"/>
                   </svg>
                 </div>
                 <div class="bookmark__sheet">
@@ -502,14 +479,14 @@
               <article class="bookmark bookmark--lab" style="--rope-y: 62px; --tilt: -0.8deg; --pin-tilt: -3deg; --sheet-w: 196px">
                 <div class="bookmark__pin" aria-hidden="true">
                   <svg viewBox="0 0 30 60" width="30" height="60" focusable="false">
-                    <path d="M9 2h6l1.5 56h-6.5z" fill="#A97B4D"/>
-                    <path d="M15 2h6l-.5 56h-6.5z" fill="#D2A673"/>
-                    <path d="M9.5 2h5l.8 23h-6z" fill="#E3BF91" opacity=".55"/>
-                    <rect x="7.5" y="27" width="15.5" height="9" rx="2" fill="#394142"/>
-                    <rect x="11" y="25" width="9" height="13" rx="3" fill="#A7B0AD"/>
-                    <circle cx="15.5" cy="31.5" r="3.4" fill="#4C5555"/>
-                    <circle cx="15.5" cy="31.5" r="1.2" fill="#E2E5DF"/>
-                    <path d="M15 41v17" stroke="#7E5A36" stroke-width="1" opacity=".55"/>
+                    <path d="M9 2h6l1.5 56h-6.5z" fill="#080808"/>
+                    <path d="M15 2h6l-.5 56h-6.5z" fill="#2D3030"/>
+                    <path d="M9.5 2h5l.8 23h-6z" fill="#F2F1EB" opacity=".14"/>
+                    <rect x="7.5" y="27" width="15.5" height="9" rx="2" fill="#F2F1EB"/>
+                    <rect x="11" y="25" width="9" height="13" rx="3" fill="#FF4A1C"/>
+                    <circle cx="15.5" cy="31.5" r="3.4" fill="#080808"/>
+                    <circle cx="15.5" cy="31.5" r="1.2" fill="#F2F1EB"/>
+                    <path d="M15 41v17" stroke="#F2F1EB" stroke-width="1" opacity=".28"/>
                   </svg>
                 </div>
                 <div class="bookmark__sheet">
@@ -560,80 +537,32 @@
               <span class="section-side__code">SELECTED BUILDS / 01—03 / 2025—2026</span>
             </div>
           </div>
-          <p class="works__hint"><span aria-hidden="true">↘</span> 主干先落笔，分支随后生长；点击分支末端的项目，打开完整档案。</p>
+          <p class="works__hint"><span aria-hidden="true">↘</span> 主根向下蜿蜒，分枝沿切线斜出；点击分枝末端的项目，打开完整档案。</p>
         </header>
 
         <div class="root-stage-wrap">
           <div class="root-stage" id="root-stage">
-            <p class="root-stage__meta root-stage__meta--tl" aria-hidden="true"><span>FIG. 03</span> ROOT SYSTEM / 根系图</p>
-            <p class="root-stage__meta root-stage__meta--tr" aria-hidden="true"><span>BRANCHES 03</span> 主干 → 分支 → 作品</p>
+            <p class="root-stage__meta root-stage__meta--tl" aria-hidden="true"><span>FIG. 03</span> ROOT SYSTEM / 有机根系</p>
+            <p class="root-stage__meta root-stage__meta--tr" aria-hidden="true"><span>BRANCHES 03</span> 主干 → 分枝 → 作品</p>
 
-            <!-- 桌面 / 横向主根：主干落下，三条分支各自伸向一个项目 -->
-            <svg class="root-canvas root-canvas--desktop" viewBox="0 0 1224 860" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-              <g class="root-lines">
-                <path class="root-line root-trunk root-path" pathLength="1" style="--delay: 0s; --dur: 0.82s" d="M650 24 C640 80 664 122 652 186 C640 250 668 310 654 378 C642 438 668 500 658 566 C650 622 672 690 654 760 C648 786 652 812 646 842"/>
-
-                <path class="root-line root-branch root-path" pathLength="1" style="--delay: 0.72s; --dur: 0.62s" d="M654 166 C606 168 566 190 516 202 C470 212 428 218 384 222"/>
-                <path class="root-line root-branch root-path" pathLength="1" style="--delay: 0.92s; --dur: 0.62s" d="M657 322 C700 330 724 356 762 366 C792 373 814 378 842 383"/>
-                <path class="root-line root-branch root-path" pathLength="1" style="--delay: 1.12s; --dur: 0.62s" d="M654 460 C606 476 586 498 540 510 C500 521 466 538 418 552"/>
-
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1s; --dur: 0.5s" d="M572 186 C556 168 532 158 504 156 C490 155 478 150 470 142"/>
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1.12s; --dur: 0.5s" d="M500 206 C488 226 468 238 442 244 C426 248 412 256 402 266"/>
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1.18s; --dur: 0.5s" d="M716 340 C704 322 708 302 726 288 C736 280 742 270 744 258"/>
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1.34s; --dur: 0.5s" d="M772 368 C784 386 800 396 818 398"/>
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1.38s; --dur: 0.5s" d="M604 478 C592 462 596 442 614 428 C622 420 624 410 622 400"/>
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1.52s; --dur: 0.5s" d="M542 510 C512 504 494 494 480 476 C472 466 460 462 446 462"/>
-
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 0.58s; --dur: 0.56s" d="M646 250 C620 256 606 274 598 294 C592 310 582 320 562 326"/>
-                <path class="root-line root-hair root-path" pathLength="1" style="--delay: 0.86s; --dur: 0.4s" d="M598 294 C584 294 572 290 562 280"/>
-                <path class="root-line root-hair root-path" pathLength="1" style="--delay: 0.9s; --dur: 0.4s" d="M562 326 C552 340 540 346 524 348"/>
-
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 0.84s; --dur: 0.56s" d="M656 420 C682 430 698 448 700 472 C702 486 710 496 726 502"/>
-                <path class="root-line root-hair root-path" pathLength="1" style="--delay: 1.08s; --dur: 0.4s" d="M700 472 C714 470 726 462 732 450"/>
-
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1.24s; --dur: 0.58s" d="M660 516 C690 526 712 544 722 570 C728 588 742 600 762 602"/>
-                <path class="root-line root-hair root-path" pathLength="1" style="--delay: 1.52s; --dur: 0.4s" d="M722 570 C738 568 752 574 760 584"/>
-                <path class="root-line root-hair root-path" pathLength="1" style="--delay: 1.62s; --dur: 0.4s" d="M762 602 C774 598 784 600 792 606"/>
-
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1.28s; --dur: 0.56s" d="M660 640 C684 652 700 672 706 696"/>
-                <path class="root-line root-hair root-path" pathLength="1" style="--delay: 1.6s; --dur: 0.4s" d="M706 696 C720 700 732 696 740 686"/>
-                <path class="root-line root-twig root-path" pathLength="1" style="--delay: 1.34s; --dur: 0.52s" d="M654 742 C678 750 692 768 696 788"/>
-                <path class="root-line root-hair root-path" pathLength="1" style="--delay: 1.66s; --dur: 0.4s" d="M646 812 C630 820 618 832 614 850"/>
-                <path class="root-line root-hair root-path" pathLength="1" style="--delay: 1.5s; --dur: 0.4s" d="M654 760 C638 768 626 776 620 788"/>
-              </g>
-              <g class="root-grains" fill="#171A1B" opacity=".34" aria-hidden="true">
-                <circle cx="388" cy="246" r="1.6"/><circle cx="434" cy="258" r="1.2"/><circle cx="560" cy="152" r="1.4"/><circle cx="486" cy="138" r="1.1"/>
-                <circle cx="728" cy="248" r="1.5"/><circle cx="770" cy="290" r="1.2"/><circle cx="846" cy="404" r="1.6"/><circle cx="806" cy="422" r="1.1"/>
-                <circle cx="618" cy="388" r="1.3"/><circle cx="450" cy="482" r="1.4"/><circle cx="500" cy="552" r="1.2"/><circle cx="552" cy="356" r="1.1"/>
-                <circle cx="760" cy="634" r="1.4"/><circle cx="790" cy="620" r="1.1"/><circle cx="590" cy="790" r="1.4"/><circle cx="724" cy="730" r="1.2"/>
-              </g>
-              <g class="root-origin">
-                <circle cx="650" cy="24" r="15" fill="none" stroke="#171A1B" stroke-opacity=".28"/>
-                <circle cx="650" cy="24" r="9" fill="#E4E1D8" stroke="#171A1B" stroke-width="1.6"/>
-                <circle cx="650" cy="24" r="3.6" fill="#E6532A"/>
-              </g>
+            <!-- 无 JS 静态根系；脚本启用后由根部几何引擎替换 -->
+            <svg class="root-canvas root-fallback root-fallback--wide" viewBox="0 0 1224 940" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path class="root-fb root-fb--trunk" d="M640 18 C616 96 672 170 648 252 C622 334 680 436 654 528 C632 600 678 680 654 762 C636 826 674 894 662 922"/>
+              <path class="root-fb root-fb--branch" d="M648 204 C560 214 480 236 392 248"/>
+              <path class="root-fb root-fb--branch" d="M668 366 C730 378 784 392 834 408"/>
+              <path class="root-fb root-fb--branch" d="M650 642 C590 656 548 678 494 704"/>
+              <path class="root-fb root-fb--hair" d="M654 528 C692 538 716 558 728 584"/>
+              <path class="root-fb root-fb--hair" d="M654 790 C632 808 620 834 614 864"/>
             </svg>
-
-            <!-- 竖向 / 移动端主根：一条主干沿左侧垂下，分支探入卡片 -->
-            <svg class="root-canvas root-canvas--mobile" viewBox="0 0 64 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <g class="root-lines">
-                <path class="root-line root-trunk root-path" vector-effect="non-scaling-stroke" pathLength="1" style="--delay: 0s; --dur: 0.82s" d="M28 10 C22 150 36 300 27 480 C19 660 34 820 26 992"/>
-                <path class="root-line root-branch root-path" vector-effect="non-scaling-stroke" pathLength="1" style="--delay: 0.72s; --dur: 0.6s" d="M27 160 C36 156 48 158 64 160"/>
-                <path class="root-line root-branch root-path" vector-effect="non-scaling-stroke" pathLength="1" style="--delay: 0.92s; --dur: 0.6s" d="M27 496 C38 492 50 494 64 496"/>
-                <path class="root-line root-branch root-path" vector-effect="non-scaling-stroke" pathLength="1" style="--delay: 1.12s; --dur: 0.6s" d="M27 836 C38 838 50 838 64 836"/>
-                <path class="root-line root-twig root-path" vector-effect="non-scaling-stroke" pathLength="1" style="--delay: 0.9s; --dur: 0.5s" d="M28 260 C19 268 15 282 8 290 C4 294 1 302 2 312"/>
-                <path class="root-line root-twig root-path" vector-effect="non-scaling-stroke" pathLength="1" style="--delay: 1.25s; --dur: 0.5s" d="M24 640 C34 648 40 664 42 680 C43 690 48 696 56 698"/>
-                <path class="root-line root-twig root-path" vector-effect="non-scaling-stroke" pathLength="1" style="--delay: 1.4s; --dur: 0.5s" d="M28 720 C18 726 12 742 10 762"/>
-                <path class="root-line root-twig root-path" vector-effect="non-scaling-stroke" pathLength="1" style="--delay: 1.56s; --dur: 0.5s" d="M26 928 C18 936 12 950 10 968"/>
-              </g>
-              <g class="root-origin">
-                <circle cx="28" cy="12" r="8" fill="#E4E1D8" stroke="#171A1B" stroke-width="1.6"/>
-                <circle cx="28" cy="12" r="3" fill="#E6532A"/>
-              </g>
+            <svg class="root-canvas root-fallback root-fallback--stack" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path class="root-fb root-fb--trunk" d="M50 16 C74 88 92 146 90 242 C88 330 88 382 86 432 C78 474 14 478 12 532 C10 594 10 640 12 690 C16 738 88 742 90 800 C92 870 90 930 88 984"/>
+              <path class="root-fb root-fb--branch" d="M90 290 C88 314 86 328 84 346"/>
+              <path class="root-fb root-fb--branch" d="M12 500 C13 520 14 534 16 548"/>
+              <path class="root-fb root-fb--branch" d="M90 788 C90 806 89 818 88 830"/>
             </svg>
 
             <!-- BRANCH 01 / TIDE -->
-            <a class="root-project root-project--tide" href="#archive-tide" data-project="tide" aria-haspopup="dialog" aria-controls="project-dialog" style="--card-delay: 1.3s">
+            <a class="root-project root-project--tide" href="#archive-tide" data-project="tide" aria-haspopup="dialog" aria-controls="project-dialog" style="--card-delay: 1.12s">
               <span class="root-project__port" aria-hidden="true"></span>
               <span class="root-project__top">
                 <span class="root-project__num"><i aria-hidden="true"></i>01 / BRANCH 01</span>
@@ -649,7 +578,7 @@
             </a>
 
             <!-- BRANCH 02 / REFRACT -->
-            <a class="root-project root-project--refract" href="#archive-refract" data-project="refract" aria-haspopup="dialog" aria-controls="project-dialog" style="--card-delay: 1.5s">
+            <a class="root-project root-project--refract" href="#archive-refract" data-project="refract" aria-haspopup="dialog" aria-controls="project-dialog" style="--card-delay: 1.36s">
               <span class="root-project__port" aria-hidden="true"></span>
               <span class="root-project__top">
                 <span class="root-project__num"><i aria-hidden="true"></i>02 / BRANCH 02</span>
@@ -665,7 +594,7 @@
             </a>
 
             <!-- BRANCH 03 / EMBER -->
-            <a class="root-project root-project--ember" href="#archive-ember" data-project="ember" aria-haspopup="dialog" aria-controls="project-dialog" style="--card-delay: 1.7s">
+            <a class="root-project root-project--ember" href="#archive-ember" data-project="ember" aria-haspopup="dialog" aria-controls="project-dialog" style="--card-delay: 1.6s">
               <span class="root-project__port" aria-hidden="true"></span>
               <span class="root-project__top">
                 <span class="root-project__num"><i aria-hidden="true"></i>03 / BRANCH 03</span>
@@ -919,9 +848,9 @@
         <div class="mobile-menu__brand">
           <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true" focusable="false">
             <path d="M3 3h24l6 6v24H3z" fill="currentColor"/>
-            <circle cx="18" cy="18" r="10" fill="none" stroke="#F1EFE8" stroke-width="1.5" stroke-dasharray="47 16" transform="rotate(-28 18 18)"/>
-            <path d="M18 8v5M18 23v5M8 18h5M23 18h5" fill="none" stroke="#F1EFE8" stroke-width="1.3"/>
-            <rect x="20" y="20" width="5" height="5" fill="#E6532A"/>
+            <circle cx="18" cy="18" r="10" fill="none" stroke="#080808" stroke-width="1.5" stroke-dasharray="47 16" transform="rotate(-28 18 18)"/>
+            <path d="M18 8v5M18 23v5M8 18h5M23 18h5" fill="none" stroke="#080808" stroke-width="1.3"/>
+            <rect x="20" y="20" width="5" height="5" fill="#FF4A1C"/>
           </svg>
           <span><strong>灰域档案</strong><small>GRAYZONE ARCHIVE</small></span>
         </div>

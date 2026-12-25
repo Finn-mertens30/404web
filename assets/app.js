@@ -32,7 +32,6 @@
   var preloader = document.getElementById('preloader');
   var preloaderCount = document.getElementById('preloader-count');
   var preloaderBar = document.getElementById('preloader-bar');
-  var preloaderArc = document.getElementById('preloader-arc');
   var preloaderPhase = document.getElementById('preloader-phase');
   var preloaderPhaseEn = document.getElementById('preloader-phase-en');
   var preloaderStep = document.getElementById('preloader-step');
@@ -42,13 +41,13 @@
   var preloaderSteps = Array.prototype.slice.call(document.querySelectorAll('[data-loader-step]'));
   var preloaderInertEls = Array.prototype.slice.call(document.querySelectorAll('.skip-link, .site-header, .section-rail, #main'));
   var loaderPhases = [
-    { step: '01', cn: '测量基准', en: 'CALIBRATING DATUM' },
-    { step: '02', cn: '读取档案', en: 'READING ARCHIVE' },
-    { step: '03', cn: '校准信号', en: 'ALIGNING SIGNAL' },
+    { step: '01', cn: '捕获信号', en: 'ACQUIRING SIGNAL' },
+    { step: '02', cn: '解析碎片', en: 'DECODING FRAGMENTS' },
+    { step: '03', cn: '锁定零点', en: 'LOCKING ZERO POINT' },
     { step: '04', cn: '链路就绪', en: 'LINK ESTABLISHED' }
   ];
-  var loaderMinDuration = 760;
-  var loaderExitDuration = 600;
+  var loaderMinDuration = 1500;
+  var loaderExitDuration = 680;
   var loaderProgress = 0;
   var loaderPhaseIndex = -1;
   var loaderStartedAt = 0;
@@ -75,21 +74,26 @@
 
   function resetPreloaderUi() {
     if (preloader) {
-      preloader.classList.remove('is-leaving', 'is-ready');
+      preloader.classList.remove('is-leaving', 'is-ready', 'is-locking');
+      preloader.style.setProperty('--load', '0%');
       preloader.setAttribute('aria-label', '页面正在载入');
     }
     if (preloaderEnter) {
       preloaderEnter.disabled = false;
       preloaderEnter.hidden = true;
     }
-    if (preloaderHint) preloaderHint.textContent = '正在校准通道 / CALIBRATING';
+    if (preloaderHint) preloaderHint.textContent = '正在捕获信号 / ACQUIRING SIGNAL';
   }
 
   function renderPreloader(progress) {
     var value = Math.max(0, Math.min(100, progress));
     if (preloaderCount) preloaderCount.textContent = String(Math.round(value)).padStart(3, '0');
     if (preloaderBar) preloaderBar.style.transform = 'scaleX(' + (value / 100).toFixed(4) + ')';
-    if (preloaderArc) preloaderArc.style.strokeDashoffset = (703.72 * (1 - value / 100)).toFixed(2);
+    if (preloader) {
+      preloader.style.setProperty('--load', value.toFixed(2) + '%');
+      preloader.classList.toggle('is-locking', value >= 70 && value < 99.5);
+      if (value < 99.5) preloader.classList.remove('is-ready');
+    }
     var phaseIndex = value >= 99.5 ? 3 : value >= 70 ? 2 : value >= 35 ? 1 : 0;
     if (phaseIndex === loaderPhaseIndex) return;
     loaderPhaseIndex = phaseIndex;
@@ -156,13 +160,13 @@
       preloader.classList.add('is-ready');
       preloader.setAttribute('aria-label', '页面加载完成，请点击进入网站按钮');
     }
-    if (preloaderHint) preloaderHint.textContent = 'READY / 请点击按钮进入';
+    if (preloaderHint) preloaderHint.textContent = 'SIGNAL LOCKED / 点击按钮进入档案';
     if (preloaderEnter) {
       preloaderEnter.hidden = false;
       preloaderEnter.disabled = false;
       try { preloaderEnter.focus({ preventScroll: true }); } catch (e) { try { preloaderEnter.focus(); } catch (e2) {} }
     }
-    announce('载入完成，请点击「进入网站」按钮。');
+    announce('信号已锁定，载入完成，请点击「进入网站」按钮。');
   }
 
   function finalizePreloader() {
@@ -317,23 +321,28 @@
   function setActiveSection(id) {
     if (!id || id === activeSection) return;
     activeSection = id;
+    var navId = id === 'stack-band' ? 'profile' : id;
     navLinks.forEach(function (link) {
-      if (link.getAttribute('data-nav') === id) link.setAttribute('aria-current', 'location');
+      if (link.getAttribute('data-nav') === navId) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
     railLinks.forEach(function (link) {
-      if (link.getAttribute('data-rail') === id) link.setAttribute('aria-current', 'location');
+      if (link.getAttribute('data-rail') === navId) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
     menuLinks.forEach(function (link) {
-      if (link.getAttribute('data-menu-link') === id) link.setAttribute('aria-current', 'location');
+      if (link.getAttribute('data-menu-link') === navId) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
     var rail = document.querySelector('.section-rail');
-    if (rail) rail.classList.toggle('is-on-dark', id === 'contact');
+    if (rail) {
+      rail.classList.toggle('is-on-dark', navId === 'home' || navId === 'works');
+      rail.classList.toggle('is-on-orange', id === 'stack-band' || id === 'contact');
+    }
   }
 
   function computeActiveSection() {
+    if (document.documentElement.classList.contains('is-locked')) return activeSection || 'home';
     var probe = window.scrollY + window.innerHeight * 0.4;
     var current = 'home';
     sections.forEach(function (section) {
@@ -395,25 +404,455 @@
   }
 
   /* ----------------------------------------------------------------------
-     5. 作品树根：滚入视口后先画主干，再长出分支与项目卡
-        默认（无 JS / 减少动态）完整可见；离开视口不重置，只播放一次
+     5. 作品区有机根系：按卡片实际位置生成蜿蜒主干、切线分枝与渐细根须
+        - 宽屏：主干居中向下，三条分枝分别抵达三张项目卡
+        - 窄屏：顶部种子，主干沿卡片外侧左右蜿蜒，分枝斜向探入卡片
+        - 默认（无 JS / 减少动态）完整可见；进入视口后只播放一次
      ---------------------------------------------------------------------- */
   var rootStage = document.getElementById('root-stage');
   var rootObserver = null;
   var rootGrowTimer = 0;
+  var rootResizeTimer = 0;
+  var rootTipRaf = 0;
+  var rootTips = [];
+  var rootHasGrown = false;
+  var ROOT_BRANCH_DELAYS = [0.72, 0.94, 1.16];
+  var ROOT_BRANCH_DUR = 0.58;
+  var ROOT_TRUNK_DUR = 0.9;
+  var ROOT_SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function rootClamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+  function rootFmt(value) { return (Math.round(value * 10) / 10).toString(); }
+  function rootDist(a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); }
+  function rootLerp(a, b, t) { return a + (b - a) * t; }
+
+  function rootSampleCubic(seg, steps) {
+    var pts = [];
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      var mt = 1 - t;
+      var a = mt * mt * mt;
+      var b = 3 * mt * mt * t;
+      var c = 3 * mt * t * t;
+      var d = t * t * t;
+      pts.push([
+        a * seg[0][0] + b * seg[1][0] + c * seg[2][0] + d * seg[3][0],
+        a * seg[0][1] + b * seg[1][1] + c * seg[2][1] + d * seg[3][1]
+      ]);
+    }
+    return pts;
+  }
+
+  function rootSegLength(seg) {
+    return rootDist(seg[0], seg[1]) + rootDist(seg[1], seg[2]) + rootDist(seg[2], seg[3]);
+  }
+
+  function rootSampleSegments(segs) {
+    var pts = [];
+    segs.forEach(function (seg) {
+      var steps = rootClamp(Math.ceil(rootSegLength(seg) / 8), 7, 36);
+      var sp = rootSampleCubic(seg, steps);
+      if (pts.length) sp.shift();
+      pts = pts.concat(sp);
+    });
+    return pts;
+  }
+
+  function rootPolyPath(points) {
+    var d = '';
+    points.forEach(function (p, i) { d += (i ? ' L' : 'M') + rootFmt(p[0]) + ' ' + rootFmt(p[1]); });
+    return d;
+  }
+
+  function rootOutlinePath(points, r0, r1) {
+    var n = points.length;
+    if (n < 2) return '';
+    var left = [];
+    var right = [];
+    var cum = [0];
+    var total = 0;
+    var i;
+    for (i = 1; i < n; i++) { total += rootDist(points[i - 1], points[i]); cum.push(total); }
+    if (total < 1) total = 1;
+    for (i = 0; i < n; i++) {
+      var prev = points[Math.max(0, i - 1)];
+      var next = points[Math.min(n - 1, i + 1)];
+      var tx = next[0] - prev[0];
+      var ty = next[1] - prev[1];
+      var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+      tx /= tl; ty /= tl;
+      var nx = -ty;
+      var ny = tx;
+      var r = rootLerp(r0, r1, Math.pow(cum[i] / total, 0.92));
+      left.push([points[i][0] + nx * r, points[i][1] + ny * r]);
+      right.push([points[i][0] - nx * r, points[i][1] - ny * r]);
+    }
+    var last = points[n - 1];
+    var before = points[n - 2];
+    var etx = last[0] - before[0];
+    var ety = last[1] - before[1];
+    var etl = Math.sqrt(etx * etx + ety * ety) || 1;
+    etx /= etl; ety /= etl;
+    var enx = -ety;
+    var eny = etx;
+    var d = 'M' + rootFmt(left[0][0]) + ' ' + rootFmt(left[0][1]);
+    for (i = 1; i < n; i++) d += ' L' + rootFmt(left[i][0]) + ' ' + rootFmt(left[i][1]);
+    for (var angle = Math.PI / 6; angle < Math.PI - 0.01; angle += Math.PI / 6) {
+      var ca = Math.cos(angle);
+      var sa = Math.sin(angle);
+      d += ' L' + rootFmt(last[0] + enx * r1 * ca + etx * r1 * sa) + ' ' + rootFmt(last[1] + eny * r1 * ca + ety * r1 * sa);
+    }
+    for (i = n - 1; i >= 0; i--) d += ' L' + rootFmt(right[i][0]) + ' ' + rootFmt(right[i][1]);
+    return d + ' Z';
+  }
+
+  function rootPointInfo(points, frac) {
+    var total = 0;
+    var lens = [];
+    var i;
+    for (i = 1; i < points.length; i++) {
+      var d = rootDist(points[i - 1], points[i]);
+      lens.push(d);
+      total += d;
+    }
+    var target = rootClamp(frac, 0, 1) * total;
+    var acc = 0;
+    for (i = 1; i < points.length; i++) {
+      var segLen = lens[i - 1];
+      if (acc + segLen >= target || i === points.length - 1) {
+        var t = segLen ? rootClamp((target - acc) / segLen, 0, 1) : 0;
+        var a = points[i - 1];
+        var b = points[i];
+        var tx = b[0] - a[0];
+        var ty = b[1] - a[1];
+        var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+        return { x: rootLerp(a[0], b[0], t), y: rootLerp(a[1], b[1], t), tx: tx / tl, ty: ty / tl };
+      }
+      acc += segLen;
+    }
+    var end = points[points.length - 1];
+    return { x: end[0], y: end[1], tx: 0, ty: 1 };
+  }
+
+  function rootPointAt(points, t) {
+    var info = rootPointInfo(points, t);
+    return [info.x, info.y];
+  }
+
+  function buildRootGeometry() {
+    if (!rootStage) return;
+    var old = rootStage.querySelector('.root-engine');
+    if (old) old.remove();
+    rootStage.classList.add('is-measuring');
+    var stageRect = rootStage.getBoundingClientRect();
+    var W = Math.round(stageRect.width);
+    var H = Math.round(stageRect.height);
+    var cards = Array.prototype.slice.call(rootStage.querySelectorAll('.root-project')).map(function (el) {
+      var rect = el.getBoundingClientRect();
+      var portEl = el.querySelector('.root-project__port');
+      var pr = portEl.getBoundingClientRect();
+      return {
+        el: el,
+        left: rect.left - stageRect.left,
+        top: rect.top - stageRect.top,
+        right: rect.right - stageRect.left,
+        bottom: rect.bottom - stageRect.top,
+        h: rect.height,
+        cx: rect.left - stageRect.left + rect.width / 2,
+        port: { x: pr.left + pr.width / 2 - stageRect.left, y: pr.top + pr.height / 2 - stageRect.top }
+      };
+    });
+    rootStage.classList.remove('is-measuring');
+    if (W < 40 || H < 40 || !cards.length) return;
+
+    var stacked = window.matchMedia('(max-width: 960px)').matches;
+    var items = [];
+    var seed = [W * 0.56, 24];
+    var originScale = 1;
+
+    function pushRoot(points, r0, r1, delay, dur, soft, tipRadius) {
+      items.push({ points: points, r0: r0, r1: r1, delay: delay, dur: dur, soft: !!soft, tipRadius: tipRadius || 0 });
+    }
+
+    function addRootlet(parentPoints, frac, side, length, delay, dur, r0, r1) {
+      var info = rootPointInfo(parentPoints, frac);
+      var angle = 0.7;
+      var cand = [];
+      [1, -1].forEach(function (s) {
+        var cs = Math.cos(angle * s);
+        var sn = Math.sin(angle * s);
+        var dx = info.tx * cs - info.ty * sn;
+        var dy = info.tx * sn + info.ty * cs;
+        cand.push([dx, dy]);
+      });
+      var dir;
+      if (side === 1 || side === -1) {
+        dir = side === 1 ? cand[0] : cand[1];
+      } else {
+        dir = cand[0][1] >= cand[1][1] ? cand[0] : cand[1];
+      }
+      dir = [dir[0], Math.max(dir[1] + 0.24, 0.42)];
+      var dl = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1]) || 1;
+      dir[0] /= dl; dir[1] /= dl;
+      var end = [rootClamp(info.x + dir[0] * length, 6, W - 6), Math.min(info.y + dir[1] * length + length * 0.1, H - 6)];
+      var c1 = [info.x + dir[0] * length * 0.42, info.y + dir[1] * length * 0.42];
+      var c2 = [info.x + dir[0] * length * 0.78, info.y + dir[1] * length * 0.78 + length * 0.06];
+      pushRoot(rootSampleCubic([[info.x, info.y], c1, c2, end], 12), r0, r1, delay, dur, true, 0);
+    }
+
+    if (!stacked) {
+      originScale = rootClamp(W / 1224, 0.84, 1.12);
+      var seedY = 24;
+      var baseX = W * 0.56;
+      var amp = Math.min(28, W * 0.022);
+      var trunkX = function (y) {
+        return baseX + Math.sin(y * 0.011 + 0.4) * amp + Math.sin(y * 0.023) * amp * 0.3;
+      };
+      var sorted = cards.slice().sort(function (a, b) { return a.port.y - b.port.y; });
+      var prevFork = seedY + 46;
+      sorted.forEach(function (card, i) {
+        var diff = card.port.y - prevFork;
+        var forkY = card.port.y - rootClamp(diff * 0.42, 34, 74);
+        forkY = Math.max(forkY, prevFork + 42);
+        if (card.port.y - forkY < 24) forkY = card.port.y - 24;
+        card.forkY = forkY;
+        card.forkX = trunkX(forkY);
+        card.bDelay = ROOT_BRANCH_DELAYS[i] || (0.72 + i * 0.22);
+        card.bDur = ROOT_BRANCH_DUR;
+        prevFork = forkY;
+      });
+
+      var tailY = H - 24;
+      var trunkPts = [];
+      var special = sorted.map(function (c) { return c.forkY; });
+      var y = seedY;
+      while (y < tailY) {
+        var nearFork = special.some(function (fy) { return Math.abs(y - fy) < 6; });
+        if (!nearFork && Math.abs(y - tailY) > 6) trunkPts.push([trunkX(y), y]);
+        y += 10;
+      }
+      special.forEach(function (fy) { trunkPts.push([trunkX(fy), fy]); });
+      trunkPts.push([trunkX(tailY), tailY]);
+      trunkPts.sort(function (a, b) { return a[1] - b[1]; });
+      seed = [trunkX(seedY), seedY];
+
+      var trunkR0 = 10.5 * originScale;
+      var trunkR1 = 3.2 * originScale;
+      pushRoot(trunkPts, trunkR0, trunkR1, 0, ROOT_TRUNK_DUR, false, 4.8 * originScale);
+
+      sorted.forEach(function (card, i) {
+        var fx = card.forkX;
+        var fy = card.forkY;
+        var dx = card.port.x - fx;
+        var dy = card.port.y - fy;
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var tx = trunkX(fy + 5) - trunkX(fy - 5);
+        var ty = 10;
+        var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+        tx /= tl; ty /= tl;
+        var c1 = [fx + tx * len * 0.26, fy + ty * len * 0.26];
+        var c2 = [card.port.x - dx * 0.3 - (c1[0] - fx) * 0.12, card.port.y - Math.max(14, Math.abs(dy) * 0.34)];
+        var pts = rootSampleSegments([[[fx, fy], c1, c2, [card.port.x, card.port.y]]]);
+        pushRoot(pts, 4.4 * originScale, 1.9 * originScale, card.bDelay, card.bDur, false, 3.2 * originScale);
+        card.branchPts = pts;
+        card.branchLen = len;
+        card.el.style.setProperty('--card-delay', (card.bDelay + card.bDur - 0.03).toFixed(2) + 's');
+      });
+
+      [0.14, 0.27, 0.4, 0.53, 0.66, 0.79, 0.9].forEach(function (frac, i) {
+        var side = i % 2 === 0 ? 1 : -1;
+        var len = (46 + ((i * 17) % 26)) * originScale;
+        addRootlet(trunkPts, frac, side, len, Math.min(1.36, 0.5 + i * 0.13), 0.42, 1.8 * originScale, 0.65 * originScale);
+      });
+      sorted.forEach(function (card, i) {
+        addRootlet(card.branchPts, 0.42, null, rootClamp(card.branchLen * 0.3, 20, 58) * originScale, card.bDelay + card.bDur * 0.56, 0.38, 1.5 * originScale, 0.55 * originScale);
+        if (i === 1) {
+          addRootlet(card.branchPts, 0.68, 1, rootClamp(card.branchLen * 0.26, 18, 44) * originScale, card.bDelay + card.bDur * 0.78, 0.34, 1.3 * originScale, 0.5 * originScale);
+        }
+      });
+      addRootlet(trunkPts, 0.96, null, 28 * originScale, 1.52, 0.36, 1.5 * originScale, 0.55 * originScale);
+    } else {
+      originScale = rootClamp(W / 700, 0.72, 1.05);
+      var laneOffset = rootClamp(W * 0.055, 19, 32);
+      var order = cards.slice().sort(function (a, b) { return a.top - b.top; });
+      seed = [W * 0.5, 20];
+      order.forEach(function (card, i) {
+        var portOnRight = card.port.x > card.cx;
+        card.laneSide = portOnRight ? 1 : -1;
+        card.laneX = rootClamp(card.port.x + card.laneSide * laneOffset, 10, W - 10);
+        card.bDelay = ROOT_BRANCH_DELAYS[i] || (0.72 + i * 0.22);
+        card.bDur = ROOT_BRANCH_DUR;
+      });
+
+      var trunkR0s = rootClamp(W * 0.0175, 5.8, 8.6);
+      var trunkR1s = 2.9;
+      var segs = [];
+      var cur = [seed[0], seed[1]];
+      var forks = [];
+      function pushSeg(seg) { segs.push(seg); cur = seg[3]; }
+      function curveTo(laneX, endY) {
+        var y0 = cur[1];
+        pushSeg([[cur[0], y0], [cur[0], rootLerp(y0, endY, 0.36)], [laneX, rootLerp(y0, endY, 0.64)], [laneX, endY]]);
+      }
+      function lineTo(endY) {
+        if (Math.abs(endY - cur[1]) < 1) return;
+        pushSeg([[cur[0], cur[1]], [cur[0], rootLerp(cur[1], endY, 0.34)], [cur[0], rootLerp(cur[1], endY, 0.66)], [cur[0], endY]]);
+      }
+      order.forEach(function (card, i) {
+        var topY = card.top - (i === 0 ? 18 : 11);
+        curveTo(card.laneX, topY);
+        var forkY = Math.max(topY + 10, card.port.y - rootClamp(card.h * 0.3, 40, 62));
+        lineTo(forkY);
+        forks.push([card.laneX, forkY]);
+        card.forkY = forkY;
+        lineTo(card.bottom + 6);
+      });
+      var tailYs = H - 16;
+      var endX = cur[0] + (cur[0] > W / 2 ? -1 : 1) * Math.min(24, W * 0.06);
+      pushSeg([[cur[0], cur[1]], [cur[0], rootLerp(cur[1], tailYs, 0.42)], [endX, rootLerp(cur[1], tailYs, 0.72)], [endX, tailYs]]);
+
+      var trunkPtsS = rootSampleSegments(segs);
+      pushRoot(trunkPtsS, trunkR0s, trunkR1s, 0, ROOT_TRUNK_DUR, false, 4.2 * originScale);
+
+      order.forEach(function (card, i) {
+        var fork = forks[i];
+        var dx = card.port.x - fork[0];
+        var dy = card.port.y - fork[1];
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var c1 = [fork[0], fork[1] + Math.max(14, dy * 0.44)];
+        var c2 = [card.port.x + (fork[0] - card.port.x) * 0.42, card.port.y - Math.max(2, dy * 0.06)];
+        var pts = rootSampleSegments([[[fork[0], fork[1]], c1, c2, [card.port.x, card.port.y]]]);
+        pushRoot(pts, 3.1 * originScale, 1.4 * originScale, card.bDelay, card.bDur, false, 2.6 * originScale);
+        card.branchPts = pts;
+        card.branchLen = len;
+        card.el.style.setProperty('--card-delay', (card.bDelay + card.bDur - 0.03).toFixed(2) + 's');
+        addRootlet(pts, 0.46, null, rootClamp(len * 0.52, 14, 32), card.bDelay + card.bDur * 0.55, 0.36, 1.3 * originScale, 0.5 * originScale);
+      });
+      [0.15, 0.32, 0.49, 0.66, 0.82, 0.94].forEach(function (frac, i) {
+        var info = rootPointInfo(trunkPtsS, frac);
+        var side = info.x > W / 2 ? 1 : -1;
+        var len = rootClamp(W * 0.07, 20, 44) * (0.85 + (i % 2) * 0.25);
+        addRootlet(trunkPtsS, frac, side, len, Math.min(1.38, 0.5 + i * 0.14), 0.4, 1.4 * originScale, 0.5 * originScale);
+      });
+    }
+
+    var svg = document.createElementNS(ROOT_SVG_NS, 'svg');
+    svg.setAttribute('class', 'root-canvas root-engine');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var defs = document.createElementNS(ROOT_SVG_NS, 'defs');
+    var shapes = document.createElementNS(ROOT_SVG_NS, 'g');
+    var tips = document.createElementNS(ROOT_SVG_NS, 'g');
+    var origin = document.createElementNS(ROOT_SVG_NS, 'g');
+    svg.appendChild(defs);
+    svg.appendChild(shapes);
+    svg.appendChild(tips);
+    svg.appendChild(origin);
+
+    var builtTips = [];
+    items.forEach(function (item, idx) {
+      var maskId = 'root-mask-' + idx;
+      var mask = document.createElementNS(ROOT_SVG_NS, 'mask');
+      mask.setAttribute('id', maskId);
+      mask.setAttribute('maskUnits', 'userSpaceOnUse');
+      mask.setAttribute('x', '0');
+      mask.setAttribute('y', '0');
+      mask.setAttribute('width', W);
+      mask.setAttribute('height', H);
+      var mp = document.createElementNS(ROOT_SVG_NS, 'path');
+      mp.setAttribute('class', 'root-mask-path');
+      mp.setAttribute('d', rootPolyPath(item.points));
+      mp.setAttribute('pathLength', '100');
+      mp.setAttribute('stroke-width', rootFmt(2 * Math.max(item.r0, item.r1) + 12));
+      mp.setAttribute('style', '--delay:' + item.delay.toFixed(2) + 's;--dur:' + item.dur.toFixed(2) + 's');
+      mask.appendChild(mp);
+      defs.appendChild(mask);
+      var shape = document.createElementNS(ROOT_SVG_NS, 'path');
+      shape.setAttribute('class', 'root-shape' + (item.soft ? ' root-shape--soft' : ''));
+      shape.setAttribute('d', rootOutlinePath(item.points, item.r0, item.r1));
+      shape.setAttribute('mask', 'url(#' + maskId + ')');
+      shapes.appendChild(shape);
+      if (item.tipRadius > 0) {
+        var tip = document.createElementNS(ROOT_SVG_NS, 'circle');
+        tip.setAttribute('class', 'root-tip');
+        tip.setAttribute('r', rootFmt(item.tipRadius));
+        tip.setAttribute('cx', rootFmt(item.points[0][0]));
+        tip.setAttribute('cy', rootFmt(item.points[0][1]));
+        tip.style.setProperty('opacity', '0', 'important');
+        tips.appendChild(tip);
+        builtTips.push({ el: tip, points: item.points, delay: item.delay, dur: item.dur });
+      }
+    });
+
+    var ring = document.createElementNS(ROOT_SVG_NS, 'circle');
+    ring.setAttribute('class', 'root-origin-ring');
+    ring.setAttribute('cx', rootFmt(seed[0]));
+    ring.setAttribute('cy', rootFmt(seed[1]));
+    ring.setAttribute('r', rootFmt(11 * originScale));
+    ring.setAttribute('stroke-width', '1.2');
+    origin.appendChild(ring);
+    var dot = document.createElementNS(ROOT_SVG_NS, 'circle');
+    dot.setAttribute('class', 'root-origin-dot');
+    dot.setAttribute('cx', rootFmt(seed[0]));
+    dot.setAttribute('cy', rootFmt(seed[1]));
+    dot.setAttribute('r', rootFmt(4.6 * originScale));
+    origin.appendChild(dot);
+
+    var firstCard = rootStage.querySelector('.root-project');
+    rootStage.insertBefore(svg, firstCard || null);
+    rootTips = builtTips;
+  }
+
+  function stopRootTips() {
+    if (rootTipRaf) { window.cancelAnimationFrame(rootTipRaf); rootTipRaf = 0; }
+    rootTips.forEach(function (tip) { tip.el.style.setProperty('opacity', '0', 'important'); });
+  }
+
+  function startRootTips() {
+    stopRootTips();
+    if (!rootTips.length || prefersReducedMotion()) return;
+    var startTime = null;
+    function frame(now) {
+      if (startTime === null) startTime = now;
+      var elapsed = (now - startTime) / 1000;
+      var active = false;
+      rootTips.forEach(function (tip) {
+        var local = elapsed - tip.delay;
+        if (local < 0 || local >= tip.dur) {
+          tip.el.style.setProperty('opacity', '0', 'important');
+          return;
+        }
+        var t = 1 - Math.pow(1 - local / tip.dur, 2);
+        var p = rootPointAt(tip.points, t);
+        tip.el.setAttribute('cx', rootFmt(p[0]));
+        tip.el.setAttribute('cy', rootFmt(p[1]));
+        tip.el.style.setProperty('opacity', '1', 'important');
+        active = true;
+      });
+      if (active) rootTipRaf = window.requestAnimationFrame(frame);
+      else rootTipRaf = 0;
+    }
+    rootTipRaf = window.requestAnimationFrame(frame);
+  }
 
   function resetRootSequence() {
     window.clearTimeout(rootGrowTimer);
+    stopRootTips();
     if (rootObserver) {
       rootObserver.disconnect();
       rootObserver = null;
     }
     if (!rootStage) return;
+    rootHasGrown = false;
     if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
       rootStage.classList.remove('is-armed', 'is-growing', 'is-grown');
+      buildRootGeometry();
       return;
     }
-    rootStage.classList.remove('is-growing', 'is-grown');
+    rootStage.classList.remove('is-growing', 'is-grown', 'is-armed');
+    buildRootGeometry();
     rootStage.classList.add('is-armed');
     rootObserver = new IntersectionObserver(function (entries, observer) {
       entries.forEach(function (entry) {
@@ -421,18 +860,102 @@
         observer.unobserve(entry.target);
         rootObserver = null;
         entry.target.classList.add('is-growing');
+        startRootTips();
         window.clearTimeout(rootGrowTimer);
         rootGrowTimer = window.setTimeout(function () {
           entry.target.classList.remove('is-armed', 'is-growing');
           entry.target.classList.add('is-grown');
+          stopRootTips();
+          rootHasGrown = true;
         }, 2500);
       });
-    }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
     rootObserver.observe(rootStage);
   }
+
+  function rebuildRootGeometry() {
+    if (!rootStage) return;
+    var wasGrowing = rootStage.classList.contains('is-growing');
+    var wasGrown = rootStage.classList.contains('is-grown') || rootHasGrown;
+    stopRootTips();
+    buildRootGeometry();
+    if (wasGrowing) {
+      window.clearTimeout(rootGrowTimer);
+      rootStage.classList.remove('is-armed', 'is-growing');
+      rootStage.classList.add('is-grown');
+      rootHasGrown = true;
+      stopRootTips();
+    } else if (wasGrown) {
+      rootStage.classList.remove('is-armed', 'is-growing');
+      rootStage.classList.add('is-grown');
+      rootHasGrown = true;
+      stopRootTips();
+    }
+  }
+
   resetRootSequence();
   if (motionQuery.addEventListener) {
-    motionQuery.addEventListener('change', function () { resetRootSequence(); });
+    motionQuery.addEventListener('change', function () {
+      if (prefersReducedMotion()) resetRootSequence();
+      else if (!rootHasGrown) resetRootSequence();
+    });
+  }
+  if (rootStage) {
+    if ('ResizeObserver' in window) {
+      var rootResizeObserver = new ResizeObserver(function () {
+        window.clearTimeout(rootResizeTimer);
+        rootResizeTimer = window.setTimeout(rebuildRootGeometry, 140);
+      });
+      rootResizeObserver.observe(rootStage);
+    } else {
+      window.addEventListener('resize', function () {
+        window.clearTimeout(rootResizeTimer);
+        rootResizeTimer = window.setTimeout(rebuildRootGeometry, 180);
+      }, { passive: true });
+    }
+    window.addEventListener('orientationchange', function () {
+      window.setTimeout(rebuildRootGeometry, 260);
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { window.setTimeout(rebuildRootGeometry, 60); });
+    }
+  }
+
+  /* ----------------------------------------------------------------------
+     5b. 首屏背景板：轻微指针视差（减少动态与触屏不启用）
+     ---------------------------------------------------------------------- */
+  var heroEl = document.getElementById('home');
+  var heroLogo = document.getElementById('hero-logo');
+  if (heroEl && heroLogo && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var heroRaf = 0;
+    var heroTargetX = 0;
+    var heroTargetY = 0;
+    var heroCurX = 0;
+    var heroCurY = 0;
+    var heroStep = function () {
+      heroRaf = 0;
+      heroCurX += (heroTargetX - heroCurX) * 0.14;
+      heroCurY += (heroTargetY - heroCurY) * 0.14;
+      heroLogo.style.setProperty('--hx', heroCurX.toFixed(2) + 'px');
+      heroLogo.style.setProperty('--hy', heroCurY.toFixed(2) + 'px');
+      if (Math.abs(heroTargetX - heroCurX) > 0.25 || Math.abs(heroTargetY - heroCurY) > 0.25) {
+        heroRaf = window.requestAnimationFrame(heroStep);
+      }
+    };
+    var queueHeroStep = function () { if (!heroRaf) heroRaf = window.requestAnimationFrame(heroStep); };
+    heroEl.addEventListener('pointermove', function (event) {
+      if (prefersReducedMotion()) return;
+      var rect = heroEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      heroTargetX = ((event.clientX - rect.left) / rect.width - 0.5) * 24;
+      heroTargetY = ((event.clientY - rect.top) / rect.height - 0.5) * 16;
+      queueHeroStep();
+    });
+    heroEl.addEventListener('pointerleave', function () {
+      heroTargetX = 0;
+      heroTargetY = 0;
+      queueHeroStep();
+    });
   }
 
   /* ----------------------------------------------------------------------

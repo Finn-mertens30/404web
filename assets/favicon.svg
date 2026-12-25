@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>灰域档案 GRAYZONE ARCHIVE</title>
-  <rect width="64" height="64" fill="#F1EFE8"/>
-  <path d="M7 7h40l10 10v40H7z" fill="#171A1B"/>
-  <circle cx="31" cy="31" r="14" fill="none" stroke="#F1EFE8" stroke-width="2.2" stroke-dasharray="59 12" transform="rotate(-36 31 31)"/>
-  <path d="M31 16v9M31 37v9M16 31h9M37 31h9" fill="none" stroke="#F1EFE8" stroke-width="1.8"/>
-  <rect x="37" y="37" width="8" height="8" fill="#E6532A"/>
+  <rect width="64" height="64" fill="#F2F1EB"/>
+  <path d="M7 7h40l10 10v40H7z" fill="#F2F1EB"/>
+  <circle cx="31" cy="31" r="14" fill="none" stroke="#080808" stroke-width="2.2" stroke-dasharray="59 12" transform="rotate(-36 31 31)"/>
+  <path d="M31 16v9M31 37v9M16 31h9M37 31h9" fill="none" stroke="#080808" stroke-width="1.8"/>
+  <rect x="37" y="37" width="8" height="8" fill="#FF4A1C"/>
 </svg>
