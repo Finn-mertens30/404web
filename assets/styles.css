@@ -155,6 +155,8 @@ kbd { font-family: var(--font-mono); }
   transition: transform 0.22s var(--ease);
 }
 .skip-link:focus { transform: translateY(0); outline-color: var(--signal); }
+#main:focus,
+#main:focus-visible { outline: none; }
 
 /* --------------------------------------------------------------------------
    进入页面前的接入动画（默认隐藏；仅在 html.is-preloading 时出现）
@@ -192,13 +194,10 @@ html.is-preloading .preloader {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  animation: preloader-failsafe 0s linear 4.2s forwards;
 }
 html.is-preloading .preloader.is-leaving {
   transform: translateY(-101%);
-  animation: none;
 }
-html.is-preloading .preloader.is-skipping { transition-duration: 0.22s; }
 .preloader.is-leaving .preloader__inner,
 .preloader.is-leaving .preloader__top,
 .preloader.is-leaving .preloader__bottom {
@@ -401,6 +400,35 @@ html.is-preloading .preloader.is-skipping { transition-duration: 0.22s; }
   transform-origin: 160px 160px;
   animation: preloader-pulse 2s ease-in-out infinite;
 }
+.preloader.is-ready .preloader__orbit,
+.preloader.is-ready .preloader__mark { animation-play-state: paused; }
+.preloader__action {
+  display: flex;
+  align-items: center;
+  min-height: 68px;
+  padding-top: 12px;
+}
+.preloader__enter[hidden] { display: none !important; }
+.preloader.is-ready .preloader__enter { animation: preloader-enter-in 0.4s var(--ease); }
+.preloader__enter.btn {
+  min-height: 54px;
+  padding: 0 22px;
+  gap: 14px;
+  font-size: 15px;
+}
+.preloader__enter.btn--primary { background: var(--paper); }
+.preloader__enter.btn--primary::before { background: var(--signal); }
+.preloader__enter.btn--primary:hover,
+.preloader__enter.btn--primary:focus-visible { color: var(--ink); }
+.preloader__enter-en {
+  margin-left: -2px;
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  opacity: 0.68;
+}
 .preloader__skip {
   display: inline-flex;
   align-items: center;
@@ -410,17 +438,6 @@ html.is-preloading .preloader.is-skipping { transition-duration: 0.22s; }
   font-size: 12px;
   line-height: 1.5;
   letter-spacing: 0.02em;
-}
-.preloader__skip kbd {
-  display: inline-block;
-  padding: 3px 5px 2px;
-  border: 1px solid rgba(241, 239, 232, 0.3);
-  color: #A8B4AF;
-  font-family: var(--font-mono);
-  font-size: 8px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.05em;
 }
 
 @media (max-width: 700px) {
@@ -454,6 +471,9 @@ html.is-preloading .preloader.is-skipping { transition-duration: 0.22s; }
   .preloader__bar { margin-top: 16px; }
   .preloader__steps { margin-top: 9px; gap: 7px; font-size: 8px; letter-spacing: 0.035em; }
   .preloader__steps li { gap: 3px; }
+  .preloader__action { min-height: 56px; padding-top: 7px; }
+  .preloader__enter.btn { min-height: 48px; padding: 0 18px; gap: 11px; font-size: 14.5px; }
+  .preloader__enter-en { font-size: 9.5px; }
   .preloader__bottom {
     justify-content: center;
     padding-top: 12px;
@@ -483,6 +503,9 @@ html.is-preloading .preloader.is-skipping { transition-duration: 0.22s; }
   .preloader__phase-en { display: none; }
   .preloader__bar { margin-top: 10px; }
   .preloader__steps { display: none; }
+  .preloader__action { min-height: 50px; padding-top: 4px; }
+  .preloader__enter.btn { min-height: 44px; padding: 0 14px; gap: 8px; font-size: 13px; }
+  .preloader__enter-en { display: none; }
   .preloader__bottom { padding-top: 6px; padding-bottom: 10px; }
 }
 
@@ -498,6 +521,8 @@ html.is-preloading .preloader.is-skipping { transition-duration: 0.22s; }
   .preloader__step { font-size: 28px; }
   .preloader__bar { margin-top: 12px; }
   .preloader__steps { margin-top: 8px; }
+  .preloader__action { min-height: 52px; padding-top: 4px; }
+  .preloader__enter.btn { min-height: 46px; padding: 0 17px; gap: 10px; font-size: 14px; }
 }
 
 @media (max-width: 360px) {
@@ -2671,8 +2696,9 @@ html.js .log-entry.is-open .log-entry__panel {
   0%, 100% { opacity: 0.86; transform: scale(0.985); }
   50% { opacity: 1; transform: scale(1.012); }
 }
-@keyframes preloader-failsafe {
-  to { opacity: 0; visibility: hidden; pointer-events: none; }
+@keyframes preloader-enter-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes ticker-scroll {
   from { transform: translateX(0); }

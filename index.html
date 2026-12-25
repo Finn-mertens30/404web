@@ -20,6 +20,9 @@
           var seen = false;
           try { seen = sessionStorage.getItem('grayzone-entered') === '1'; } catch (e) {}
           if (!seen) root.classList.add('intro-pending');
+          window.setTimeout(function () {
+            if (!window.__grayzoneLoaderOwned) root.classList.remove('is-preloading', 'intro-pending');
+          }, 5000);
         }
       } catch (e) {}
     })();
@@ -28,15 +31,16 @@
 </head>
 <body>
   <!-- ============================== PRELOADER ============================== -->
-  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="页面正在载入，点击或按任意键可跳过">
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="页面正在载入">
     <div class="preloader__top" aria-hidden="true">
       <span class="preloader__brand"><i></i>GRAYZONE ARCHIVE <span>/ GATE 00</span></span>
       <span class="preloader__link"><i></i>LINKING NODE CN-SH-07</span>
       <span class="preloader__utc">UTC+8 / SHANGHAI</span>
     </div>
 
-    <div class="preloader__inner" aria-hidden="true">
+    <div class="preloader__inner">
       <div class="preloader__readout">
+        <div class="preloader__readout-visual" aria-hidden="true">
         <p class="preloader__eyebrow">FILE 00 / PERSONAL NODE</p>
         <div class="preloader__counter">
           <span id="preloader-count">000</span><span class="preloader__percent">%</span>
@@ -55,9 +59,17 @@
           <li data-loader-step="3"><span>03</span> 校准</li>
           <li data-loader-step="4"><span>04</span> 就绪</li>
         </ol>
+        </div>
+        <div class="preloader__action">
+          <button class="btn btn--primary preloader__enter" id="preloader-enter" type="button" hidden>
+            <span class="preloader__enter-cn">进入网站</span>
+            <span class="preloader__enter-en">ENTER ARCHIVE</span>
+            <svg class="btn__arrow" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="preloader__gauge">
+      <div class="preloader__gauge" aria-hidden="true">
         <svg class="preloader__glyph" viewBox="0 0 320 320" focusable="false" xmlns="http://www.w3.org/2000/svg">
           <circle cx="160" cy="160" r="153" fill="none" stroke="#445051" stroke-width="1"/>
           <g class="preloader__orbit">
@@ -71,13 +83,9 @@
           <circle cx="160" cy="160" r="112" fill="none" stroke="#354042" stroke-width="2"/>
           <circle class="preloader__arc" id="preloader-arc" cx="160" cy="160" r="112" fill="none" stroke="#E6532A" stroke-width="2.4" stroke-dasharray="703.72" stroke-dashoffset="703.72" transform="rotate(-90 160 160)"/>
           <g class="preloader__mark">
-            <circle cx="160" cy="160" r="52" fill="none" stroke="#F1EFE8" stroke-width="22" stroke-dasharray="247 79.7" transform="rotate(38 160 160)"/>
-            <path d="M190 101 A64 64 0 0 1 215 121" fill="none" stroke="#F1EFE8" stroke-width="15"/>
+            <path d="M194 124 C185 110 171 102 154 103 C130 104 118 122 124 140 C131 159 167 160 189 172 C205 181 204 201 190 213 C176 225 149 223 127 207" fill="none" stroke="#F1EFE8" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round"/>
             <rect x="208" y="83" width="13" height="13" fill="#F1EFE8" transform="rotate(45 214.5 89.5)"/>
             <rect x="225" y="67" width="7" height="7" fill="#F1EFE8" transform="rotate(45 228.5 70.5)"/>
-            <path d="M160 139v11M160 170v11M139 160h11M170 160h11" fill="none" stroke="#F1EFE8" stroke-width="2.6"/>
-            <rect x="156.3" y="156.3" width="7.4" height="7.4" fill="#F1EFE8" transform="rotate(45 160 160)"/>
-            <path d="M160 90v10M160 220v10" fill="none" stroke="#F1EFE8" stroke-width="2.4"/>
           </g>
           <g font-family="'IBM Plex Mono', monospace" font-size="7.5" fill="#9EA9A4" letter-spacing="1.1">
             <text x="16" y="26">SIGNAL / ACQUIRING</text>
@@ -91,7 +99,7 @@
 
     <div class="preloader__bottom" aria-hidden="true">
       <span>SHANGHAI / 31.2304°N, 121.4737°E</span>
-      <span class="preloader__skip">点击或按任意键跳过 <kbd>ESC</kbd></span>
+      <span class="preloader__skip" id="preloader-hint">正在校准通道 / CALIBRATING</span>
       <span>ARCHIVE / REV. 2026.12</span>
     </div>
   </div>

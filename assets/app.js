@@ -1,6 +1,6 @@
 /* ==========================================================================
    灰域档案 / GRAYZONE ARCHIVE — 原生交互脚本
-   - 进入前的接入动画 + 首屏编排入场（可跳过；接入计时与进度反馈）
+   - 接入加载动画 → 就绪后点击「进入网站」→ 首屏编排入场（入场可跳过）
    - UTC+8 时钟 / 吸顶导航收紧 / 当前章节
    - 全屏移动菜单、项目档案弹层（焦点管理 + Esc + 滚动锁定）
    - 日志折叠、邮箱复制、12 列栅格彩蛋
@@ -23,9 +23,10 @@
   }
 
   /* ----------------------------------------------------------------------
-     1. 进入页面前的接入动画 → 首屏编排入场
-        - 加载画面每次正常进入显示；首屏入场同一标签页只播放一次
-        - 点击或按任意键可立即跳过；减少动态 / 深链 / 无 JS 时完全不显示加载画面
+     1. 接入加载动画 → 用户点击「进入网站」→ 首屏编排入场
+        - 加载到 100% 后停在就绪态并显示按钮；不自动进入，点击按钮才进入
+        - 首屏入场同一标签页只播放一次，仍可点击或按任意键跳过
+        - 减少动态 / 深链 / 无 JS 时完全不显示加载画面
      ---------------------------------------------------------------------- */
   var preloader = document.getElementById('preloader');
   var preloaderCount = document.getElementById('preloader-count');
@@ -34,6 +35,9 @@
   var preloaderPhase = document.getElementById('preloader-phase');
   var preloaderPhaseEn = document.getElementById('preloader-phase-en');
   var preloaderStep = document.getElementById('preloader-step');
+  var preloaderHint = document.getElementById('preloader-hint');
+  var preloaderEnter = document.getElementById('preloader-enter');
+  var mainEl = document.getElementById('main');
   var preloaderSteps = Array.prototype.slice.call(document.querySelectorAll('[data-loader-step]'));
   var preloaderInertEls = Array.prototype.slice.call(document.querySelectorAll('.skip-link, .site-header, .section-rail, #main'));
   var loaderPhases = [
@@ -43,21 +47,19 @@
     { step: '04', cn: '链路就绪', en: 'LINK ESTABLISHED' }
   ];
   var loaderMinDuration = 760;
-  var loaderHoldDuration = 120;
   var loaderExitDuration = 600;
-  var loaderSkippedExitDuration = 240;
   var loaderProgress = 0;
   var loaderPhaseIndex = -1;
   var loaderStartedAt = 0;
   var loaderTickHandle = 0;
-  var loaderHoldHandle = 0;
   var loaderExitHandle = 0;
   var loaderLoadReady = document.readyState === 'complete';
   var loaderFontsReady = !(document.fonts && document.fonts.ready);
   var preloaderActive = false;
   var preloaderLeaving = false;
-  var skipArmed = false;
+  var loaderReady = false;
   var introTimer = 0;
+  var introSkipArmed = false;
 
   function rememberEntry() {
     try { sessionStorage.setItem('grayzone-entered', '1'); } catch (e) {}
@@ -68,6 +70,18 @@
       if (on) el.setAttribute('inert', '');
       else el.removeAttribute('inert');
     });
+  }
+
+  function resetPreloaderUi() {
+    if (preloader) {
+      preloader.classList.remove('is-leaving', 'is-ready');
+      preloader.setAttribute('aria-label', '页面正在载入');
+    }
+    if (preloaderEnter) {
+      preloaderEnter.disabled = false;
+      preloaderEnter.hidden = true;
+    }
+    if (preloaderHint) preloaderHint.textContent = '正在校准通道 / CALIBRATING';
   }
 
   function renderPreloader(progress) {
@@ -88,6 +102,25 @@
     });
   }
 
+  function skipIntro(event) {
+    if (event && event.type === 'keydown' && event.repeat) return;
+    if (root.classList.contains('intro')) finishIntro();
+  }
+
+  function armIntroSkip() {
+    if (introSkipArmed) return;
+    document.addEventListener('pointerdown', skipIntro, true);
+    document.addEventListener('keydown', skipIntro, true);
+    introSkipArmed = true;
+  }
+
+  function disarmIntroSkip() {
+    if (!introSkipArmed) return;
+    document.removeEventListener('pointerdown', skipIntro, true);
+    document.removeEventListener('keydown', skipIntro, true);
+    introSkipArmed = false;
+  }
+
   function startHeroIntro() {
     if (!root.classList.contains('intro-pending')) return;
     root.classList.remove('intro-pending');
@@ -96,6 +129,7 @@
       return;
     }
     root.classList.add('intro');
+    armIntroSkip();
     window.clearTimeout(introTimer);
     introTimer = window.setTimeout(finishIntro, 940);
   }
@@ -110,80 +144,71 @@
     root.classList.add('is-ready');
     window.clearTimeout(introTimer);
     rememberEntry();
-    if (!preloaderActive) removeSkipListeners();
+    disarmIntroSkip();
+  }
+
+  function showEnterButton() {
+    if (!preloaderActive || preloaderLeaving || loaderReady) return;
+    loaderReady = true;
+    renderPreloader(100);
+    if (preloader) {
+      preloader.classList.add('is-ready');
+      preloader.setAttribute('aria-label', '页面加载完成，请点击进入网站按钮');
+    }
+    if (preloaderHint) preloaderHint.textContent = 'READY / 请点击按钮进入';
+    if (preloaderEnter) {
+      preloaderEnter.hidden = false;
+      preloaderEnter.disabled = false;
+      try { preloaderEnter.focus({ preventScroll: true }); } catch (e) { try { preloaderEnter.focus(); } catch (e2) {} }
+    }
+    announce('载入完成，请点击「进入网站」按钮。');
   }
 
   function finalizePreloader() {
     if (!preloaderActive) return;
     preloaderActive = false;
     preloaderLeaving = false;
+    loaderReady = false;
     window.clearTimeout(loaderExitHandle);
     root.classList.remove('is-preloading', 'intro-pending');
-    if (preloader) preloader.classList.remove('is-leaving', 'is-skipping');
+    resetPreloaderUi();
     setPreloaderInert(false);
     document.documentElement.style.overflow = '';
-    if (!root.classList.contains('intro')) removeSkipListeners();
+    if (mainEl) {
+      try { mainEl.focus({ preventScroll: true }); } catch (e) { try { mainEl.focus(); } catch (e2) {} }
+    }
     announce('页面已载入。');
   }
 
-  function endPreloader(skipped) {
-    if (!preloaderActive || preloaderLeaving) return;
+  function enterSite(event) {
+    if (event) event.preventDefault();
+    if (!preloaderActive || preloaderLeaving || !loaderReady) return;
     preloaderLeaving = true;
-    window.cancelAnimationFrame(loaderTickHandle);
-    window.clearTimeout(loaderHoldHandle);
-    if (!skipped) renderPreloader(100);
-    if (preloader) {
-      preloader.classList.add('is-leaving');
-      if (skipped) preloader.classList.add('is-skipping');
-    }
-    if (skipped) {
-      root.classList.remove('intro-pending');
-      finishIntro();
-      rememberEntry();
-    } else {
-      startHeroIntro();
-    }
     window.clearTimeout(loaderExitHandle);
-    loaderExitHandle = window.setTimeout(finalizePreloader, skipped ? loaderSkippedExitDuration : loaderExitDuration);
-  }
-
-  function skipPreEntry(event) {
-    if (!preloaderActive && !root.classList.contains('intro')) return;
-    if (event && event.type === 'keydown' && event.repeat) return;
-    if (preloaderActive && !preloaderLeaving) {
-      endPreloader(true);
-    } else if (root.classList.contains('intro')) {
-      finishIntro();
-    } else {
-      root.classList.remove('intro-pending');
-      rememberEntry();
-    }
-  }
-
-  function removeSkipListeners() {
-    if (!skipArmed) return;
-    document.removeEventListener('pointerdown', skipPreEntry, true);
-    document.removeEventListener('keydown', skipPreEntry, true);
-    skipArmed = false;
+    if (preloaderEnter) preloaderEnter.disabled = true;
+    if (preloaderHint) preloaderHint.textContent = 'ENTERING / 正在进入档案';
+    if (preloader) preloader.classList.add('is-leaving');
+    startHeroIntro();
+    loaderExitHandle = window.setTimeout(finalizePreloader, loaderExitDuration);
   }
 
   function completeEntryImmediately() {
     window.cancelAnimationFrame(loaderTickHandle);
-    window.clearTimeout(loaderHoldHandle);
     window.clearTimeout(loaderExitHandle);
     window.clearTimeout(introTimer);
     preloaderActive = false;
     preloaderLeaving = false;
+    loaderReady = false;
     root.classList.remove('is-preloading', 'intro', 'intro-pending');
-    if (preloader) preloader.classList.remove('is-leaving', 'is-skipping');
+    resetPreloaderUi();
     setPreloaderInert(false);
     document.documentElement.style.overflow = '';
-    removeSkipListeners();
+    disarmIntroSkip();
     rememberEntry();
   }
 
   function preloaderTick(now) {
-    if (!preloaderActive || preloaderLeaving) return;
+    if (!preloaderActive || preloaderLeaving || loaderReady) return;
     var elapsed = Math.max(0, now - loaderStartedAt);
     var timed = Math.min(100, (elapsed / loaderMinDuration) * 100);
     var assetsReady = loaderLoadReady && loaderFontsReady;
@@ -192,7 +217,7 @@
     if (target >= 100 && loaderProgress > 99.2) {
       loaderProgress = 100;
       renderPreloader(100);
-      loaderHoldHandle = window.setTimeout(function () { endPreloader(false); }, loaderHoldDuration);
+      showEnterButton();
       return;
     }
     renderPreloader(loaderProgress);
@@ -201,13 +226,15 @@
 
   if (root.classList.contains('is-preloading') && preloader) {
     preloaderActive = true;
+    window.__grayzoneLoaderOwned = true;
     loaderStartedAt = window.performance && window.performance.now ? window.performance.now() : Date.now();
     document.documentElement.style.overflow = 'hidden';
-    if (!root.classList.contains('intro-pending')) preloaderSteps.forEach(function (item) { item.classList.remove('is-active'); });
     setPreloaderInert(true);
-    document.addEventListener('pointerdown', skipPreEntry, true);
-    document.addEventListener('keydown', skipPreEntry, true);
-    skipArmed = true;
+    if (preloaderEnter) {
+      preloaderEnter.hidden = true;
+      preloaderEnter.disabled = false;
+      preloaderEnter.addEventListener('click', enterSite);
+    }
     renderPreloader(0);
     if (!loaderLoadReady) {
       window.addEventListener('load', function () { loaderLoadReady = true; }, { once: true });
@@ -217,14 +244,9 @@
     }
     loaderTickHandle = window.requestAnimationFrame(preloaderTick);
   } else if (root.classList.contains('is-preloading')) {
+    window.__grayzoneLoaderOwned = true;
     root.classList.remove('is-preloading');
     startHeroIntro();
-    if (root.classList.contains('intro')) {
-      document.addEventListener('pointerdown', skipPreEntry, true);
-      document.addEventListener('keydown', skipPreEntry, true);
-      skipArmed = true;
-      introTimer = window.setTimeout(finishIntro, 940);
-    }
   }
 
   if (motionQuery.addEventListener) {
