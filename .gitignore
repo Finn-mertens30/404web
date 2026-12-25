@@ -1,0 +1,9 @@
+# Local tooling and dependency folders
+.tools/
+node_modules/
+*.log
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+desktop.ini

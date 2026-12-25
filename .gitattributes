@@ -1,0 +1,7 @@
+# Keep text files normalized to LF across platforms
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.woff binary
+*.woff2 binary
